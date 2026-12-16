@@ -547,6 +547,9 @@ if(u.pos=='planning'){v=c('plans',3)*70+Math.min(1,r.filter(x=>/^y/i.test(x.d.er
 O.forEach(x=>v+=((x.override??0)+(x.bonus||0))/N);
 return Math.round(Math.max(0,Math.min(100,v)))}
 
+const okUrl=x=>/^https?:\/\//i.test(x||'');
+const covSt=u=>okUrl(u.cover)?` style="background:url('${esc(encodeURI(u.cover).replace(/'/g,'%27'))}') center/cover no-repeat"`:'';
+const postImg=u=>okUrl(u.postImg)?`<img src="${esc(u.postImg)}" alt="" loading="lazy" style="width:100%;border-radius:20px;margin:6px 0 12px;display:block">`:'';
 const hue=u=>[...u.id].reduce((a,c)=>a+c.charCodeAt(0),0)%360;
 const img=u=>`<img class="av" src="${esc(u.photo||'https://i.postimg.cc/pTLzrXL8/39096.png')}" alt="">`;
 let CID=0;function chart(u){const h=u.pos=='page'?80:80+hue(u)%80,id='c'+(++CID),v=[...Array(30)].map((_,i)=>pct1(u,day(29-i))),avg=v.map((_,i)=>{const a=v.slice(Math.max(0,i-6),i+1);return a.reduce((x,y)=>x+y,0)/a.length});
@@ -569,9 +572,11 @@ watch(1,D.collection('users'),x=>users=x);watch(2,D.collection('reports').where(
 
 /* sheet and side */
 const sheet=$('sheet');let sy,dy;
-function show(h){side(0);$('body').innerHTML=h;$('body').scrollTop=0;sheet.style.transform='none';$('shade').style.display='block'}
-function close_(){sheet.style.transform='';$('side').classList.remove('on');$('shade').style.display='none'}
-function side(o){$('side').classList.toggle('on',!!o)}
+let ovl=0,skip=0,pend=0,cp=0;function ovlPush(){if(!ovl){history.pushState({o:1},'');ovl=1}}
+function show(h){$('side').classList.remove('on');$('body').innerHTML=h;$('body').scrollTop=0;sheet.style.transform='none';$('shade').style.display='block';ovlPush()}
+function closeUI(){sheet.style.transform='';$('side').classList.remove('on');$('shade').style.display='none'}
+function close_(){if(ovl)history.back();else closeUI()}
+function side(o){$('side').classList.toggle('on',!!o);if(o)ovlPush()}
 $('grab').onpointerdown=e=>{sy=e.clientY;dy=0;e.target.setPointerCapture(e.pointerId);sheet.style.transition='none'};
 $('grab').onpointermove=e=>{if(sy==null)return;dy=e.clientY-sy;sheet.style.transform=`translateY(${Math.max(dy,dy/6)}px)`};
 $('grab').onpointerup=$('grab').onpointercancel=()=>{sy=null;sheet.style.transition='';dy>130?close_():sheet.style.transform='none'};
@@ -587,7 +592,7 @@ const best=v.some(x=>x)?new Date(day(27-v.indexOf(Math.max(...v)))).toLocaleDate
 const tabs=`<div class="tabs">${['Reports','Statistic','About'].map((t,i)=>`<button class="${i==pt?'on':''}" onclick="pt=${i};redraw()">${t}</button>`).join('')}</div>`;
 const stat=`${chips(rf,'rep')}<div class="row" style="text-align:center;margin:14px 0">${ring(pct(u,rf),pct(u,rf)+'%','Performance','#c6f24a')}${ring(Math.min(100,r.length*100/(a-b+1)),r.length,'Reports','#4d7c0f')}${ring(dates.length*100/30,dates.length,'Active days','#8fc31f')}</div>
 <h3>Trend for the last 4 weeks</h3><div class="row mini">${[['Team',u.pos],['Best day',best],['Per week',(v.filter(x=>x).length/4).toFixed(1)]].map(x=>`<div class="card"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div><div class="card heat">${v.map(p=>`<i style="${p?`background:${p>=70?'#4d7c0f':'#a3d92b'}`:''}"></i>`).join('')}</div>`;
-return `<div class="pf"><div class="cover"></div>${img(u)}<h2>${esc(u.name)}</h2><small>${TEAMS[u.pos]} · Joined ${esc(u.join)}</small><p style="margin:8px 20px;color:#aaa">${esc(u.bio)}</p></div>${tabs}${pt==0?chips(rf,'rep')+list(u,r):pt==1?stat:info(u)}`}
+return `<div class="pf"><div class="cover"${covSt(u)}></div>${img(u)}<h2>${esc(u.name)}</h2><small>${TEAMS[u.pos]} · Joined ${esc(u.join)}</small><p style="margin:8px 20px;color:#aaa">${esc(u.bio)}</p>${postImg(u)}</div>${tabs}${pt==0?chips(rf,'rep')+list(u,r):pt==1?stat:info(u)}`}
 function open_(id){cur=users.find(u=>u.id==id);rf='today';pt=1;show(profile(cur))}
 const redraw=()=>{const h=profile(cur);if(tab=='me'&&!$('sheet').style.transform)$('main').innerHTML=h;else $('body').innerHTML=h};
 const rep=f=>{rf=f;redraw()};
@@ -599,7 +604,8 @@ $('sl').innerHTML=['dash','slot','edit','ana','book','user','out'].map((k,i)=>nv
 $('nav').innerHTML=nv('dash','Home',0)+nv('slot','History',1)+nv('edit','Report',2)+nv('book','Tasks',4)+nv('user','Profile',5);
 let FXT;function fx(){const a=$('app');a.classList.remove('enter','back');void a.offsetWidth;a.classList.add('enter');clearTimeout(FXT);FXT=setTimeout(()=>a.classList.remove('enter'),950)}
 const mark=i=>document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',+b.dataset.i==i));
-function go(i){close_();mark(i);fx();if(i==6)return A.signOut().then(()=>location.reload());const M=$('main');tab=['home','','','','','me'][i];scrollTo(0,0);
+function go(i){closeUI();if(i==6)return A.signOut().then(()=>location.reload());if(ovl){ovl=0;if(i===cp){skip=1;history.back()}else history.replaceState({p:i},'')}else if(i!==cp)history.pushState({p:i},'');render(i)}
+function render(i){cp=i;mark(i);fx();const M=$('main');tab=['home','','','','','me'][i];scrollTo(0,0);
 if(i==0)home();
 if(i==1)M.innerHTML='<h2>My history</h2>'+list(me,reps.filter(x=>x.uid==me.id))+'<small>Last 30 days</small>';
 if(i==2)M.innerHTML=`<h2>Quick report</h2><div class="card" style="cursor:default">${Object.entries(FIELDS[me.pos]).map(([k,l])=>`<small>${l}</small><input id="f_${k}" ${TEXT.includes(k)?'':'type="number" min="0" step="any"'}>`).join('')}<div id="links"></div><button class="g" onclick="addLink()">+ Add link</button> <button onclick="submit_(this)">Submit report</button></div>`;
@@ -612,7 +618,7 @@ async function submit_(btn){const d={};for(const k in FIELDS[me.pos]){const v=$(
 btn.disabled=true;try{await D.collection('reports').add({uid:me.id,date:day(),at:Date.now(),d,links:[...document.querySelectorAll('.ln')].map(e=>e.value).filter(Boolean)});alert('Report submitted');go(3)}catch(e){alert(e.message);btn.disabled=false}}
 const EDIT={name:'Full name',bio:'Bio',brand:'Phone brand',model:'Phone model',ram:'RAM',rom:'ROM',exp:'Experience'};
 const edit=()=>show(Object.entries(EDIT).map(([k,l])=>`<small>${l}</small><input id="e_${k}" value="${esc(me[k])}">`).join('')+'<button onclick="save()">Save changes</button>');
-async function save(){const o={};for(const k in EDIT){o[k]=$('e_'+k).value.trim();if(!o[k])return alert('No field can be empty')}await D.collection('users').doc(me.id).update(o);close_();go(5)}
+async function save(){const o={};for(const k in EDIT){o[k]=$('e_'+k).value.trim();if(!o[k])return alert('No field can be empty')}await D.collection('users').doc(me.id).update(o);go(5)}
 
 /* search */
 const hints=['Search an admin name','Search Page developer','Search Provider team','Search Web developer'];let hi=0;
@@ -632,15 +638,24 @@ const STEPS=[()=>inp('name','Full name')+'<small>Date of birth</small>'+inp('dob
 function models(){const b=$('brand').value;$('mw').innerHTML=b=='Others'?inp('brand2','Type your brand')+inp('model','Type your model'):sel('model',PH[b].split(',').concat('Others'),'Model','onchange="if(this.value==\'Others\')this.outerHTML=inp(\'model\',\'Type your model\')"')}
 let st=0,data={},busy=false;
 const wrap=h=>$('auth').innerHTML=`<span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span><div class="lg"><div class="lgf"><div class="mob"><img src="https://i.postimg.cc/pTLzrXL8/39096.png" alt=""><b>MVBD <span>AR</span></b></div><div class="lock"><svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0110 0v3h1a1 1 0 011 1v9a1 1 0 01-1 1H6a1 1 0 01-1-1v-9a1 1 0 011-1zm2 0h6V7a3 3 0 00-6 0z"/></svg></div>${h}</div></div>`;
-const login=()=>wrap(`<h2>Welcome back</h2><p class="sub">Sign in to continue</p>${inp('email','Email','email')}${inp('pw','Password','password')}<button class="g" onclick="pw.type=pw.type=='password'?'text':'password'">Show password</button><button class="g" onclick="forgot()">Forgot password?</button><button onclick="doLogin(this)">Login</button><button class="g" onclick="st=0;data={};step()">Don't have an account? Sign up</button>`);
-const step=()=>wrap(`<h2>Create your account</h2><div class="card"><b>Step ${st+1} of 6</b><div class="bar"><i style="width:${(st+1)*100/6}%"></i></div></div>${STEPS[st]()}<button onclick="next(this)">${st<5?'Next':'Sign up'}</button><button class="g" onclick="st?(st--,step()):login()">Back</button>`);
+const login=()=>wrap(`<h2>Welcome back</h2><p class="sub">Sign in to continue</p>${inp('email','Email','email')}${inp('pw','Password','password')}<button class="g" onclick="pw.type=pw.type=='password'?'text':'password'">Show password</button><button class="g" onclick="forgot()">Forgot password?</button><button onclick="doLogin(this)">Login</button><button class="g" onclick="st=0;data={};authPush(0);step()">Don't have an account? Sign up</button>`);
+const step0=()=>wrap(`<h2>Create your account</h2><div class="card"><b>Step ${st+1} of 6</b><div class="bar"><i style="width:${(st+1)*100/6}%"></i></div></div>${STEPS[st]()}<button onclick="next(this)">${st<5?'Next':'Sign up'}</button><button class="g" onclick="history.state&&history.state.a>=0?history.back():login()">Back</button>`);
 const doLogin=b=>{b.classList.add('load');A.signInWithEmailAndPassword($('email').value,$('pw').value).catch(e=>{b.classList.remove('load');alert(e.message)})};
 const forgot=()=>$('email').value?A.sendPasswordResetEmail($('email').value).then(()=>alert('Reset link sent')).catch(e=>alert(e.message)):alert('Enter your email first');
 async function next(btn){for(const e of $('auth').querySelectorAll('input,select,textarea')){if(!e.value.trim())return alert('All fields are required');data[e.id]=e.value.trim()}
-if(st<5){st++;return step()}
+if(st<5){st++;authPush(st);return step()}
 btn.disabled=busy=true;btn.classList.add('load');const{email,pw,brand2,...p}=data;if(brand2)p.brand=brand2;
 try{const c=A.currentUser||(await A.createUserWithEmailAndPassword(email,pw)).user;await D.collection('users').doc(c.uid).set({...p,photo:'',created:day()});busy=false;enter()}catch(e){busy=false;btn.disabled=false;btn.classList.remove('load');alert(e.message)}}
 async function enter(){try{await load();me=users.find(u=>u.id==A.currentUser.uid)}catch(e){return alert(e.message)}
-if(!me){login();$('auth').hidden=false;st=0;return step()}$('auth').hidden=true;$('app').hidden=false;home();mark(0);fx()}
-A.onAuthStateChanged(u=>{if(u?.isAnonymous)return A.signOut();if(busy)return;$('auth').hidden=false;u?enter():login()});
+if(!me){login();$('auth').hidden=false;st=0;return step()}$('auth').hidden=true;$('app').hidden=false;cp=0;{const s=history.state||{},d=typeof s.a=='number'?s.a+1:0;if(d>0){pend=1;history.go(-d)}else history.replaceState({p:0},'')}home();mark(0);fx()}
+const authPush=k=>history.pushState({a:k},'');
+function refill(){if(data.brand&&$('brand')){$('brand').value=data.brand;models()}for(const k in data){const e=$(k);if(e&&k!='brand')e.value=data[k]}}
+const step=()=>{step0();refill()};
+addEventListener('popstate',e=>{if(skip){skip=0;return}const s=e.state||{};if(pend){pend=0;history.replaceState({p:0},'');return}
+if(!$('auth').hidden){if(typeof s.a=='number'&&s.a>=0){st=s.a;step()}else login();return}
+if(s.a!=null)return;
+if(s.o){if(!ovl)history.back();return}
+if(ovl){ovl=0;closeUI();return}
+if(s.p!=null)render(s.p)});
+A.onAuthStateChanged(u=>{if(u?.isAnonymous)return A.signOut();if(busy)return;$('auth').hidden=false;u?enter():(login(),history.replaceState({a:-1},''))});
 </script></body></html>
