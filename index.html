@@ -1,12 +1,12 @@
 <!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MVBD AR</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Oswald:wght@600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet"><style>
-*{box-sizing:border-box;margin:0;font-family:Urbanist,sans-serif}
+*{box-sizing:border-box;margin:0;font-family:inherit}
 body{background:#0b0c09 linear-gradient(#35400f,#0b0c09 380px) no-repeat;min-height:100vh;color:#fff;font-size:13px}
 .w{max-width:430px;margin:auto;padding:12px 14px 100px}h1{font-size:30px;line-height:1.1}h2{font-size:20px;margin:8px 0}h3{font-size:15px;margin:14px 0 8px}
 em{font-style:normal;color:#c6f24a}small{color:#8f9485;font-size:11px}a{color:#c6f24a;word-break:break-all}
 input,select,textarea{width:100%;padding:12px 16px;margin:5px 0;border-radius:24px;border:1px solid #ffffff17;background:#1a1c15;color:#fff;font-size:14px}
-button{border:0;border-radius:24px;padding:10px 16px;background:#c6f24a;color:#111;font-weight:800;cursor:pointer;font-size:12px}
+:where(button){border:0;border-radius:24px;padding:10px 16px;background:#c6f24a;color:#111;font-weight:800;cursor:pointer;font-size:12px}
 .g{background:#20231a;color:#ddd;border:1px solid #ffffff12}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}
 .card{background:#15170fee;border:1px solid #ffffff12;border-radius:22px;padding:14px;margin:10px 0;cursor:pointer;animation:up .25s both}
 @keyframes up{from{opacity:0;transform:translateY(10px)}}
@@ -22,13 +22,10 @@ header{position:sticky;top:0;z-index:5;padding:8px 0;backdrop-filter:blur(14px);
 .flip{animation:cube 2.6s infinite}@keyframes cube{0%{transform:perspective(200px) rotateX(-90deg);opacity:0}20%,80%{transform:none;opacity:1}100%{transform:perspective(200px) rotateX(90deg);opacity:0}}
 #sug{position:absolute;left:0;right:0;top:48px}#sug div{background:#20231a;padding:10px 15px;border-radius:14px;margin-bottom:4px}
 svg{width:100%;height:90px;margin-top:8px}
-#nav{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:min(400px,94%);z-index:6;display:flex;justify-content:space-around;align-items:center;background:#1b1d16e6;border:1px solid #ffffff22;border-radius:40px;padding:6px;backdrop-filter:blur(16px)}
-#nav button{background:none;color:#aaa;font-size:10px;padding:6px 8px}#nav b{display:block;font-size:17px}#nav .plus{background:#c6f24a;color:#111;width:46px;height:46px;border-radius:50%;font-size:22px}
-#sheet,#side{position:fixed;z-index:20;background:#050604;transition:transform .32s cubic-bezier(.25,1.15,.4,1)}
+#sheet{position:fixed;z-index:20;background:#050604;transition:transform .32s cubic-bezier(.25,1.15,.4,1)}
 #sheet{left:0;right:0;bottom:0;max-width:430px;margin:auto;height:93vh;border-radius:34px 34px 0 0;transform:translateY(105%);display:flex;flex-direction:column}
 #grab{padding:10px;touch-action:none;cursor:grab}#grab:after{content:"";display:block;width:40px;height:4px;background:#777;border-radius:9px;margin:auto}
 #body{overflow:auto;padding:0 16px 40px;overscroll-behavior:contain}
-#side{top:0;bottom:0;right:0;width:230px;padding:30px 14px;transform:translateX(105%);border-radius:28px 0 0 28px}#side button{display:block;width:100%;margin:7px 0;text-align:left}
 #shade{position:fixed;inset:0;background:#0009;z-index:10;display:none}
 .cover{height:110px;border-radius:26px;background:linear-gradient(160deg,#4d5c17,#161909 60%,#2c340f)}
 .pf{text-align:center}.pf .av{width:88px;height:88px;margin-top:-48px;border:3px solid #050604;outline:2px solid #c6f24a}
@@ -495,10 +492,9 @@ main{padding:12px 15px 96px}svg.ic{width:19px;height:19px}
 body{max-width:none;background:var(--bg);color:var(--tx)}body:before,body:after{display:none}.w{max-width:480px;padding:0 14px 120px}header{margin:0 -14px}em,a,.big{color:var(--g)}small{color:var(--mu)}
 .row{display:flex;flex-wrap:nowrap;padding:0;border:0}
 .btn:not(.o),.lgbtn,button.on{color:#14200a!important}.btn{position:relative;overflow:hidden}
-.bot,[data-theme] .bot{display:flex;position:fixed}.bot .nv{border:0;background:none;box-shadow:none;flex:1}
 .hero{background:var(--blue);color:#14200a;box-shadow:var(--out);border-radius:22px}.hero:after{content:"";position:absolute;width:170px;height:170px;border-radius:50%;border:30px solid #ffffff40;right:-60px;bottom:-80px}
 #intro{background:var(--bg)}#intro i{border-color:#8fc31f}
-#sheet,#side{background:var(--bg);color:var(--tx);border:0;box-shadow:0 0 40px #0003}#side .nv{display:flex;flex-direction:row;gap:12px;width:100%;padding:8px;font-size:15px;box-shadow:none;background:none;border:0;color:var(--tx)!important}
+#sheet{background:var(--bg);color:var(--tx);border:0;box-shadow:0 0 40px #0003}
 #sug div{background:var(--bg);box-shadow:var(--out2)}.cover{background:var(--blue)}.pf .av{border-color:var(--bg);outline-color:#8fc31f}
 .ring{background:radial-gradient(var(--bg) 61%,transparent 63%),conic-gradient(var(--c) var(--p),var(--sd) 0);box-shadow:var(--out);color:var(--tx)}.bar,.heat i{background:var(--bg);box-shadow:var(--in)}.bar i{background:var(--blue)}
 #auth:not([hidden]){display:grid;position:static;min-height:100vh;background:var(--bg);overflow:hidden}.lg{display:block}.lgf>button{width:100%;margin-top:12px}.fi{margin-top:12px}
@@ -510,18 +506,18 @@ body{max-width:none;background:var(--bg);color:var(--tx)}body:before,body:after{
 window.alert=m=>{document.getElementById('toast')?.remove();const t=document.createElement('div');t.id='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3500);const b=document.querySelector('.lg');if(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}};
 const skin=()=>document.querySelectorAll('button:not([data-k])').forEach(b=>{b.dataset.k=1;if(b.matches('.ib,.nv,.eye')||b.closest('.tabs'))return;if(b.closest('#auth'))b.classList.add(...(b.classList.contains('g')?['btn','o']:['lgbtn']));else b.classList.add(...(b.classList.contains('g')?['btn','o']:['btn']))});
 new MutationObserver(skin).observe(document.documentElement,{childList:true,subtree:true});addEventListener('DOMContentLoaded',skin);
-addEventListener('pointerdown',e=>{const b=e.target.closest('.btn,.nv,.lgbtn,.ib,.tabs button');if(!b)return;const r=b.getBoundingClientRect(),s=document.createElement('span');s.className='rp';s.style.cssText=`width:40px;height:40px;left:${e.clientX-r.left-20}px;top:${e.clientY-r.top-20}px`;if(getComputedStyle(b).position=='static')b.style.position='relative';b.style.overflow='hidden';b.append(s);setTimeout(()=>s.remove(),600)});
-</script><style>#nav{transform:none!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:auto!important;margin:auto}#app[hidden]~#nav{display:none!important}#nav{background:var(--bg)!important;border:0!important;border-radius:24px 24px 0 0!important;box-shadow:0 -6px 18px var(--sd)!important;backdrop-filter:none!important}</style></head><body>
+addEventListener('pointerdown',e=>{const b=e.target.closest?.('.btn,.nv,.stat,.tabs button,.seg button,.chips button,.ib,.hbtn,.lgbtn,.sl');if(!b||b.disabled)return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,i=document.createElement('span');i.className='rp';i.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(i);setTimeout(()=>i.remove(),600)});
+</script><style></style><script>const I={find:'M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4',chat:'M21 12a8 8 0 01-11.8 7L3 21l2-5.2A8 8 0 1121 12z',dash:'M3 12l9-9 9 9M5 10v10h14V10',book:'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4',slot:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2',edit:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',fin:'M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',cup:'M7 4h10v5a5 5 0 01-10 0zM5 5H3v2a3 3 0 003 3M19 5h2v2a3 3 0 01-3 3M12 14v4M8 20h8',pay:'M3 6h18v12H3zM3 10h18',out:'M9 4H5v16h4M16 8l4 4-4 4M20 12H9',ana:'M4 20V10M10 20V4M16 20v-7M22 20H2',set:'M12 15a3 3 0 100-6 3 3 0 000 6zM19 12l2-1-2-4-2 .6-1.5-1L15 4h-4l-.5 2.6-1.5 1L7 7l-2 4 2 1v2l-2 1 2 4 2-.6 1.5 1L11 20h4l.5-2.6 1.5-1 2 .6 2-4-2-1z',game:'M6 9h12a4 4 0 013.9 4.8l-.6 3A2.5 2.5 0 0118.9 19c-.8 0-1.6-.4-2.1-1l-1.3-1.5h-7L7.2 18c-.5.6-1.3 1-2.1 1a2.5 2.5 0 01-2.4-2.2l-.6-3A4 4 0 016 9zM8 12v4M6 14h4M15.5 13h.01M17.5 15h.01',user:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',menu:'M4 7h16M4 12h10M4 17h16'};const ic=k=>`<svg class="ic" viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;</script><style>#app[hidden]~#nav{display:none!important}.side .ni{display:grid;place-items:center;flex:none}.side .ni svg{display:block;margin:0}svg.tr{width:100%;height:auto;margin-top:10px;overflow:visible}.tr text{font-size:8px;fill:#697486}.tr .ln{stroke-dasharray:1;animation:dr 1.3s both}.tr .glow{filter:drop-shadow(0 5px 5px #4d7c0f66)}.tr .ar{animation:up .9s .3s both}.tr .tip{animation:up .5s 1s both;filter:drop-shadow(0 2px 4px #0003)}@keyframes dr{from{stroke-dashoffset:1}}.card:has(svg.tr){border:1.5px solid #ffffffd0;background:linear-gradient(150deg,#ffffffd9,#e4efdc 100%)}#sheet{z-index:45}</style></head><body>
 <span class="orb o1 bgo"></span><span class="orb o2 bgo"></span><div id="intro"><i></i><i></i><img src="https://i.postimg.cc/pTLzrXL8/39096.png" alt="MVBD"></div>
 <div id="auth" hidden></div>
 <div class="w" id="app" hidden>
 <header><img class="logo" src="https://i.postimg.cc/pTLzrXL8/39096.png" alt="">
 <div class="s"><input id="q" aria-label="Search admin"><span id="cube"></span><div id="sug"></div></div>
-<button class="ib" onclick="side(1)" aria-label="Menu">⋮</button></header>
+<button class="ib" onclick="side(1)" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h16"/></svg></button></header>
 <main id="main"></main></div><nav id="nav" class="bot"></nav>
 <div id="shade" onclick="close_()"></div>
 <div id="sheet"><div id="grab"></div><div id="body"></div></div>
-<nav id="side" class="nl"></nav>
+<div class="side" id="side"><i onclick="close_()"></i><nav><div class="sbr"><b>MVBD AR</b><button class="sx" onclick="close_()" aria-label="close">✕</button></div><div class="nl" id="sl"></div></nav></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -554,8 +550,12 @@ return Math.round(Math.max(0,Math.min(100,v)))}
 
 const hue=u=>[...u.id].reduce((a,c)=>a+c.charCodeAt(0),0)%360;
 const img=u=>`<img class="av" src="${esc(u.photo||'https://i.postimg.cc/pTLzrXL8/39096.png')}" alt="">`;
-function chart(u){const h=u.pos=='page'?75:hue(u),c=`hsl(${h} 80% 55%)`;
-return `<svg viewBox="0 0 300 90" preserveAspectRatio="none">${[...Array(30)].map((_,i)=>{const p=pct1(u,day(29-i));return `<rect x="${i*10+1}" y="0" width="7" height="90" rx="3.5" fill="#cfd8d0"/><rect x="${i*10+1}" y="${86-p*.86}" width="7" height="${p*.86+4}" rx="3.5" fill="${c}"/>`}).join('')}</svg>`}
+let CID=0;function chart(u){const h=u.pos=='page'?80:80+hue(u)%80,id='c'+(++CID),v=[...Array(30)].map((_,i)=>pct1(u,day(29-i))),avg=v.map((_,i)=>{const a=v.slice(Math.max(0,i-6),i+1);return a.reduce((x,y)=>x+y,0)/a.length});
+const X=i=>26+i*9.3,Y=p=>112-p*.86,path=a=>a.map((p,i)=>i?`C${X(i-.5)},${Y(a[i-1])} ${X(i-.5)},${Y(p)} ${X(i)},${Y(p)}`:`M${X(0)},${Y(p)}`).join(''),lx=X(29),ly=Y(v[29]);
+return `<svg class="tr" viewBox="0 0 310 132"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${h},75%,48%)" stop-opacity=".55"/><stop offset="1" stop-color="hsl(${h},75%,48%)" stop-opacity="0"/></linearGradient><linearGradient id="${id}l" gradientUnits="userSpaceOnUse" x1="26" x2="296" y1="0" y2="0"><stop stop-color="#15803d"/><stop offset="1" stop-color="hsl(${h},80%,45%)"/></linearGradient></defs>
+${[0,25,50,75,100].map(p=>`<path d="M26,${Y(p)}H300" stroke="#8a97a8" stroke-opacity=".22"/><text x="0" y="${Y(p)+3}">${p}%</text>`).join('')}
+<path class="ar" d="${path(v)}L${lx},112L26,112Z" fill="url(#${id})"/><path class="ln" pathLength="1" d="${path(avg)}" fill="none" stroke="#14b8a6" stroke-width="2" opacity=".6"/><path class="ln glow" pathLength="1" d="${path(v)}" fill="none" stroke="url(#${id}l)" stroke-width="3.5" stroke-linecap="round"/>
+<g class="tip"><circle cx="${lx}" cy="${ly}" r="5" fill="#fff" stroke="hsl(${h},80%,40%)" stroke-width="3"/><rect x="${lx-30}" y="${ly-27}" width="36" height="17" rx="6" fill="#fff"/><text x="${lx-12}" y="${ly-15}" text-anchor="middle" style="fill:#14200a;font-weight:700">${v[29]}%</text></g>${[29,22,15,8,0].map(n=>`<text x="${X(29-n)-8}" y="128">${new Date(day(n)).getUTCDate()}/${new Date(day(n)).getUTCMonth()+1}</text>`).join('')}</svg>`}
 function pct1(u,d){const n=Math.round((new Date(day())-new Date(d))/864e5);RANGE._=[n,n];return pct(u,'_')}
 const chips=(cur,fn)=>`<div class="tabs">${['today','yesterday','7 days','30 days'].map(f=>`<button class="${f==cur?'on':''}" onclick="${fn}('${f}')">${f[0].toUpperCase()+f.slice(1)}</button>`).join('')}</div>`;
 const card=(u,i,f)=>`<div class="card" onclick="open_('${u.id}')"><div class="row">${img(u)}<div><b>${esc(u.name)}</b><br><small>#${i+1} ${TEAMS[u.pos]}</small></div><b style="flex:none;font-size:24px">${pct(u,f)}%</b></div>${chart(u)}<small>Last 30 days</small></div>`;
@@ -571,8 +571,8 @@ watch(1,D.collection('users'),x=>users=x);watch(2,D.collection('reports').where(
 /* sheet and side */
 const sheet=$('sheet');let sy,dy;
 function show(h){side(0);$('body').innerHTML=h;$('body').scrollTop=0;sheet.style.transform='none';$('shade').style.display='block'}
-function close_(){sheet.style.transform='';$('side').style.transform='';$('shade').style.display='none'}
-function side(o){$('side').style.transform=o?'none':'';if(o)$('shade').style.display='block'}
+function close_(){sheet.style.transform='';$('side').classList.remove('on');$('shade').style.display='none'}
+function side(o){$('side').classList.toggle('on',!!o)}
 $('grab').onpointerdown=e=>{sy=e.clientY;dy=0;e.target.setPointerCapture(e.pointerId);sheet.style.transition='none'};
 $('grab').onpointermove=e=>{if(sy==null)return;dy=e.clientY-sy;sheet.style.transform=`translateY(${Math.max(dy,dy/6)}px)`};
 $('grab').onpointerup=$('grab').onpointercancel=()=>{sy=null;sheet.style.transition='';dy>130?close_():sheet.style.transform='none'};
@@ -595,9 +595,12 @@ const rep=f=>{rf=f;redraw()};
 
 /* menu pages */
 const MENU=['Dashboard','History','Submission','Reports','Tasks','Profile','Logout'];
-$('side').innerHTML=MENU.map((t,i)=>`<button class="nv" onclick="go(${i})"><span class="ni">${t[0]}</span>${t}</button>`).join('');
-$('nav').innerHTML=[[0,'⌂','Home'],[1,'↺','History'],[2,'+'],[4,'☑','Tasks'],[5,'☺','Profile']].map(([i,c,l])=>l?`<button class="nv" onclick="go(${i})"><span class="ni">${c}</span>${l}</button>`:`<button class="nv" onclick="go(2)"><span class="ni">+</span>Report</button>`).join('');
-function go(i){close_();document.querySelectorAll('#nav button').forEach((b,n)=>b.classList.toggle('on',[0,1,2,4,5][n]==i));if(i==6)return A.signOut().then(()=>location.reload());const M=$('main');tab=['home','','','','','me'][i];scrollTo(0,0);
+const nv=(k,t,i)=>`<button class="nv" data-i="${i}" onclick="go(${i})"><span class="ni">${ic(k)}</span><span class="nt">${t}</span></button>`;
+$('sl').innerHTML=['dash','slot','edit','ana','book','user','out'].map((k,i)=>nv(k,MENU[i],i)).join('');
+$('nav').innerHTML=nv('dash','Home',0)+nv('slot','History',1)+nv('edit','Report',2)+nv('book','Tasks',4)+nv('user','Profile',5);
+let FXT;function fx(){const a=$('app');a.classList.remove('enter','back');void a.offsetWidth;a.classList.add('enter');clearTimeout(FXT);FXT=setTimeout(()=>a.classList.remove('enter'),950)}
+const mark=i=>document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',+b.dataset.i==i));
+function go(i){close_();mark(i);fx();if(i==6)return A.signOut().then(()=>location.reload());const M=$('main');tab=['home','','','','','me'][i];scrollTo(0,0);
 if(i==0)home();
 if(i==1)M.innerHTML='<h2>My history</h2>'+list(me,reps.filter(x=>x.uid==me.id))+'<small>Last 30 days</small>';
 if(i==2)M.innerHTML=`<h2>Quick report</h2><div class="card" style="cursor:default">${Object.entries(FIELDS[me.pos]).map(([k,l])=>`<small>${l}</small><input id="f_${k}" ${TEXT.includes(k)?'':'type="number" min="0" step="any"'}>`).join('')}<div id="links"></div><button class="g" onclick="addLink()">+ Add link</button> <button onclick="submit_(this)">Submit report</button></div>`;
@@ -639,6 +642,6 @@ if(st<5){st++;return step()}
 btn.disabled=busy=true;btn.classList.add('load');const{email,pw,brand2,...p}=data;if(brand2)p.brand=brand2;
 try{const c=A.currentUser||(await A.createUserWithEmailAndPassword(email,pw)).user;await D.collection('users').doc(c.uid).set({...p,photo:'',created:day()});busy=false;enter()}catch(e){busy=false;btn.disabled=false;btn.classList.remove('load');alert(e.message)}}
 async function enter(){try{await load();me=users.find(u=>u.id==A.currentUser.uid)}catch(e){return alert(e.message)}
-if(!me){login();$('auth').hidden=false;st=0;return step()}$('auth').hidden=true;$('app').hidden=false;home()}
+if(!me){login();$('auth').hidden=false;st=0;return step()}$('auth').hidden=true;$('app').hidden=false;home();mark(0);fx()}
 A.onAuthStateChanged(u=>setTimeout(()=>{if(u?.isAnonymous)return A.signOut();$('intro').className='out';if(busy)return;$('auth').hidden=false;u?enter():login()},1100));
 </script></body></html>
