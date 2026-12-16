@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MVBD AR</title>
+<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MVBD AR</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Oswald:wght@600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet"><style>
 *{box-sizing:border-box;margin:0;font-family:inherit}
@@ -516,6 +516,26 @@ addEventListener('pointerdown',e=>{const b=e.target.closest?.('.btn,.nv,.stat,.t
 .pf h2{font-family:'Playfair Display',Georgia,serif;font-size:27px;font-weight:700;margin:12px 0 4px;letter-spacing:.01em}
 .pf>small{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
 .pf p{line-height:1.5}
+</style>
+<style>
+/* pure black dark mode */
+:root,[data-theme]{--bg:#000;--sf:#0b0b0c;--sf2:#121214;--ln:#232326;--tx:#f4f4f5;--mu:#8e8e95;--g:#c6f24a;--g2:#8fc31f;--ink:#0a0a0a;--pos:#4ade80;--sd:#000;--sl:#17171a;--out:0 0 0 1px #1c1c1f;--out2:0 0 0 1px #1c1c1f;--in:inset 0 0 0 1px #232326;--blue:linear-gradient(100deg,#8fc31f,#c6f24a);color-scheme:dark}
+html,body{background:#000!important;color:var(--tx)}
+header,main,.w{background:transparent}
+.card,.stat,[data-theme] .card,[data-theme] .stat{background:var(--sf);border:1px solid var(--ln);box-shadow:none}
+.bot,[data-theme] .bot,.side nav,.dsk,[data-theme] .side nav,[data-theme] .dsk,.sm,.bmc,.pb{background:#050505;border:1px solid #17171a;box-shadow:0 -8px 40px rgba(0,0,0,.8)}
+#sheet{background:#000;border-top:1px solid #17171a}
+input,select,textarea{background:var(--sf2);border-color:var(--ln);color:var(--tx)}
+.ib{background:var(--sf);border-color:var(--ln);box-shadow:none}
+.orb{opacity:.18}
+.pf h2{color:#fff}
+.pf .cover{background:linear-gradient(160deg,#4d5c17,#0a0a0a 70%)}
+.pf .av{border-color:rgba(255,255,255,.9);outline:0}
+.card:has(svg.tr){background:var(--sf);border:1px solid var(--ln)}
+.bot .nv.on,.bot .nv.on .nt{color:var(--g)!important}.bot .nv.on{background:#16161a}
+.card button:not(.g),#main>button,#body>button,.card>button{color:var(--g)!important}.side .nv.on,.side .nv.on .nt,.dsk .nv.on,.dsk .nv.on .nt{color:var(--g)!important}
+.hero button{background:#000!important;color:#c6f24a!important}
+.tabs button:not(.on),.seg button:not(.on){background:var(--sf);color:var(--tx)}
 </style>
 </head><body>
 <span class="orb o1 bgo"></span><span class="orb o2 bgo"></span><div id="auth" hidden></div>
