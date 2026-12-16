@@ -518,24 +518,27 @@ addEventListener('pointerdown',e=>{const b=e.target.closest?.('.btn,.nv,.stat,.t
 .pf p{line-height:1.5}
 </style>
 <style>
-/* pure black dark mode */
-:root,[data-theme]{--bg:#000;--sf:#0b0b0c;--sf2:#121214;--ln:#232326;--tx:#f4f4f5;--mu:#8e8e95;--g:#c6f24a;--g2:#8fc31f;--ink:#0a0a0a;--pos:#4ade80;--sd:#000;--sl:#17171a;--out:0 0 0 1px #1c1c1f;--out2:0 0 0 1px #1c1c1f;--in:inset 0 0 0 1px #232326;--blue:linear-gradient(100deg,#8fc31f,#c6f24a);color-scheme:dark}
+/* black dark mode - keeps the raised / pressed (neumorphic) look */
+:root,[data-theme]{--bg:#0f0f11;--sf:#0f0f11;--sf2:#0f0f11;--ln:#26262a;--tx:#f4f4f5;--mu:#9b9ba3;--g:#c6f24a;--g2:#8fc31f;--ink:#0a0a0a;--pos:#4ade80;--sd:#000;--sl:#222226;--out:6px 6px 14px #000,-4px -4px 12px #1f1f23;--out2:3px 3px 8px #000,-2px -2px 7px #1f1f23;--in:inset 3px 3px 8px #000,inset -2px -2px 7px #1f1f23;--blue:linear-gradient(100deg,#8fc31f,#c6f24a);color-scheme:dark}
 html,body{background:#000!important;color:var(--tx)}
-header,main,.w{background:transparent}
-.card,.stat,[data-theme] .card,[data-theme] .stat{background:var(--sf);border:1px solid var(--ln);box-shadow:none}
-.bot,[data-theme] .bot,.side nav,.dsk,[data-theme] .side nav,[data-theme] .dsk,.sm,.bmc,.pb{background:#050505;border:1px solid #17171a;box-shadow:0 -8px 40px rgba(0,0,0,.8)}
-#sheet{background:#000;border-top:1px solid #17171a}
-input,select,textarea{background:var(--sf2);border-color:var(--ln);color:var(--tx)}
-.ib{background:var(--sf);border-color:var(--ln);box-shadow:none}
-.orb{opacity:.18}
+header{background:#000}
+.orb{opacity:.16}
+.card:has(svg.tr){background:var(--bg);border:0;box-shadow:var(--out)}
+.bot .nv.on,.bot .nv.on .nt{color:var(--g)!important}
+.card button:not(.g),#main>button,#body>button,.card>button:not(.btn){color:var(--g)!important}
+.card button.btn,.card>button.btn,.hero button.btn{color:#c6f24a!important;background:#000!important}
+.side .nv.on,.side .nv.on .nt,.dsk .nv.on,.dsk .nv.on .nt{color:var(--g)!important}
+.btn:not(.o),.lgbtn,.sx{color:var(--g)!important}.btn:not(.o):active,.lgbtn:active,.lgbtn.ld,.lgbtn.okk{color:#14200a!important}
 .pf h2{color:#fff}
-.pf .cover{background:linear-gradient(160deg,#4d5c17,#0a0a0a 70%)}
+.pf .cover{background:linear-gradient(160deg,#4d5c17,#000 70%)}
 .pf .av{border-color:rgba(255,255,255,.9);outline:0}
-.card:has(svg.tr){background:var(--sf);border:1px solid var(--ln)}
-.bot .nv.on,.bot .nv.on .nt{color:var(--g)!important}.bot .nv.on{background:#16161a}
-.card button:not(.g),#main>button,#body>button,.card>button{color:var(--g)!important}.side .nv.on,.side .nv.on .nt,.dsk .nv.on,.dsk .nv.on .nt{color:var(--g)!important}
-.hero button{background:#000!important;color:#c6f24a!important}
-.tabs button:not(.on),.seg button:not(.on){background:var(--sf);color:var(--tx)}
+/* bottom popup: iPhone style, 80% high, cover reaches every edge */
+#sheet{height:80vh;background:#000;border:0;box-shadow:0 -10px 50px rgba(0,0,0,.7)}
+#grab{position:absolute;top:0;left:0;right:0;z-index:5;padding:10px}
+#grab:after{background:rgba(255,255,255,.55);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+#body{padding-top:30px;flex:1}
+#body .pf .cover{margin-top:-30px}
+#shade{background:rgba(0,0,0,.55);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
 </style>
 </head><body>
 <span class="orb o1 bgo"></span><span class="orb o2 bgo"></span><div id="auth" hidden></div>
