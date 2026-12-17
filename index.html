@@ -585,13 +585,15 @@ header{background:#000}
 .dot{position:absolute;right:1px;bottom:1px;width:22px;height:22px;border-radius:50%;background:#555;border:4px solid #000}.dot.on{background:#34c759}
 .tpn{font-family:'Caveat',cursive;font-size:20px;line-height:1;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}
 /* owners list */
-.ows{margin:12px 0 6px}
-.ow{display:flex;align-items:center;gap:12px;padding:9px 0}
-.ow .av{width:68px!important;height:68px!important;border-radius:50%;object-fit:cover;flex:none!important;background:#222}
-.owt{flex:1;min-width:0}
-.owt b{display:block;font-family:'Caveat',cursive;font-size:27px;line-height:1.05;font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.owt span{display:block;font-family:'Caveat',cursive;font-size:21px;line-height:1.15;color:#a3a3ab;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.owp{font-family:'Caveat',cursive;font-size:26px;font-weight:700;color:#c6f24a;align-self:flex-start;margin-top:4px;flex:none}
+.ows{margin:4px 0 10px}
+.ow{display:flex;align-items:center;gap:10px;padding:7px 0}
+.ow .rk{width:22px}.ow .rk b{font-size:13px}.ow .rk .cw{width:16px;height:16px}
+.ow .av{width:44px!important;height:44px!important;border-radius:50%;object-fit:cover;flex:none!important;background:#222}
+.owt{flex:1;min-width:0;font-family:inherit}
+.owr{display:inline-block;font-family:inherit;font-size:9px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;line-height:1;padding:3px 7px;border-radius:20px;background:#c6f24a;color:#141a05;margin-bottom:3px}
+.owt b{display:block;font-family:inherit;font-size:13px;line-height:1.2;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.owt span.owd{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-family:inherit;font-size:11px;line-height:1.3;color:#a3a3ab;overflow:hidden;white-space:normal;margin-top:1px}
+.owp{font-family:inherit;font-size:13px;font-weight:700;color:#c6f24a;align-self:center;flex:none}
 </style>
 </head><body>
 <span class="orb o1 bgo"></span><span class="orb o2 bgo"></span><div id="auth" hidden></div>
@@ -655,8 +657,8 @@ const CROWN='<svg class="cw" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L
 const card=(u,i,f)=>`<div class="card rkc"><div class="row"><div class="rk r${i<3?i+1:0}">${i<3?CROWN:''}<b>${i+1}</b></div><div class="who" onclick="open_('${u.id}')">${img(u)}<div><b>${esc(u.name)}</b><br><small>${TEAMS[u.pos]}</small></div></div><b class="rp2">${pct(u,f)}%</b></div>${chart(u)}<small>Tap the line to see a day · last 30 days</small></div>`;
 const rank=()=>[...users].sort((a,b)=>pct(b,filter)-pct(a,filter));
 let tab='home';
-function home(f){const sl=$('tps')?$('tps').scrollLeft:0;if(f)filter=f;tab='home';const p=pct(me,'today');$('main').innerHTML=`<p style="margin-top:10px"><small>${new Date().toDateString()}</small></p><h1>Let’s Build<br><em>Momentum</em> Today</h1>${ownersList()}
-<div class="hero"><h3 style="margin:0">Your daily report</h3><p style="margin:4px 0 10px">${tasks.filter(t=>t.team==me.pos||t.team=='all').length} tasks assigned to you</p><button onclick="go(2)">Submit report</button></div>
+function home(f){const sl=$('tps')?$('tps').scrollLeft:0;if(f)filter=f;tab='home';const p=pct(me,'today');$('main').innerHTML=`<p style="margin-top:10px"><small>${new Date().toDateString()}</small></p><h1>Let’s Build<br><em>Momentum</em> Today</h1>
+<div class="hero"><h3 style="margin:0">Your daily report</h3><p style="margin:4px 0 10px">${tasks.filter(t=>t.team==me.pos||t.team=='all').length} tasks assigned to you</p><button onclick="go(2)">Submit report</button></div>${ownersList()}
 <div class="card" onclick="open_(me.id)"><div class="row"><b>Today’s progress</b><b style="text-align:right;font-size:18px">${p}%</b></div><div class="bar"><i style="width:${p}%"></i></div></div>${topStrip()}<h3>Team ranking</h3>${chips(filter,'home')}${rank().map((u,i)=>card(u,i,filter)).join('')}`;if($('tps'))$('tps').scrollLeft=sl}
 const ARU='<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',ARD='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>';
 function topStrip(){if(!users.length)return '';
@@ -675,7 +677,7 @@ const card=svg.closest('.card'),cr=card.getBoundingClientRect(),L=Math.max(70,Ma
 card.insertAdjacentHTML('beforeend',`<div class="bub" style="left:${L}px;top:${py-cr.top-12}px;--ax:${px-cr.left-L}px"><b>${fmtD(d)}</b><span>${v[i]}%${df==null?'':` <em class="${df>=0?'u':'d'}">${df>=0?'▲':'▼'} ${Math.abs(df)}%</em>`}</span><b>${n} report${n==1?'':'s'}</b></div>`)}
 const DEFAV='https://i.postimg.cc/pTLzrXL8/39096.png',OROLE={ceo:'CEO',frontman:'Frontman',director:'Director',manager:'Manager',vice:'Vice manager'};
 function ownersList(){const L=Object.keys(OROLE).map((k,i)=>({k,i,...(OW[k]||{})})).filter(o=>o.name).map(o=>({...o,p:Math.max(0,Math.min(100,Math.round(+o.pct||0)))})).sort((a,b)=>b.p-a.p||a.i-b.i);if(!L.length)return'';
-return `<div class="ows">${L.map((o,n)=>`<div class="ow"><div class="rk r${n<3?n+1:0}">${n<3?CROWN:''}<b>${n+1}</b></div><img class="av" src="${esc(okUrl(o.photo)?o.photo:DEFAV)}" alt=""><div class="owt"><b>${esc(o.name)}</b><span>${esc(o.duty||OROLE[o.k])}</span></div><div class="owp">${o.p}%</div></div>`).join('')}</div>`}
+return `<div class="ows">${L.map((o,n)=>`<div class="ow"><div class="rk r${n<3?n+1:0}">${n<3?CROWN:''}<b>${n+1}</b></div><img class="av" src="${esc(okUrl(o.photo)?o.photo:DEFAV)}" alt=""><div class="owt"><span class="owr">${esc(OROLE[o.k])}</span><b>${esc(o.name)}</b>${o.duty?`<span class="owd">${esc(o.duty)}</span>`:''}</div><div class="owp">${o.p}%</div></div>`).join('')}</div>`}
 let subs=[],ready;
 function load(){return ready||(ready=new Promise((ok,no)=>{const got=new Set;const watch=(n,q,set)=>subs.push(q.onSnapshot(s=>{set(s.docs.map(d=>({id:d.id,...d.data()})));me=users.find(u=>u.id==A.currentUser?.uid);got.add(n);if(got.size==4){ok();if(me&&tab=='home'&&!$('app').hidden){const y=scrollY;home();scrollTo(0,y)}}},no));
 watch(1,D.collection('users'),x=>users=x);watch(2,D.collection('reports').where('date','>=',day(29)),x=>reps=x);watch(3,D.collection('adjust').where('date','>=',day(29)),x=>{const c=x.find(d=>d.id=='cfg_targets');TG=c&&c.t||{};const ow=x.find(d=>d.id=='cfg_owners');OW=ow&&ow.owners||{};adj=x.filter(d=>!/^cfg_/.test(d.id))});watch(4,D.collection('tasks'),x=>tasks=x)}))}
