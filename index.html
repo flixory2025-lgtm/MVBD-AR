@@ -611,10 +611,13 @@ header{background:#000}
 #ptr .arm{position:absolute;left:50%;top:-70px;width:44px;margin-left:-22px;height:0;border-radius:0 0 22px 22px;background:linear-gradient(90deg,#e8968e,#f8c2bb 45%,#e8968e);filter:drop-shadow(0 8px 10px rgba(0,0,0,.3));transform-origin:50% 0}
 #ptr .arm i{position:absolute;bottom:-9px;width:17px;height:22px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#ffd6d0,#ee9f97 75%);transition:transform .18s}
 #ptr .arm i:nth-child(1){left:-2px}#ptr .arm i:nth-child(2){left:13.5px;bottom:-12px}#ptr .arm i:nth-child(3){right:-2px}
+#ptr.seek .arm i{animation:fgw .9s ease-in-out infinite}#ptr.seek .arm i:nth-child(2){animation-delay:-.3s}#ptr.seek .arm i:nth-child(3){animation-delay:-.6s}
+@keyframes fgw{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(8deg)}}
+#ptr.pinch .arm i{animation:none}
 #ptr.pinch .arm i:nth-child(1){transform:translateX(7px) rotate(12deg)}#ptr.pinch .arm i:nth-child(3){transform:translateX(-7px) rotate(-12deg)}#ptr.pinch .arm i:nth-child(2){transform:scaleY(.85)}
 #ptr.rel .arm{transition:height .62s cubic-bezier(.34,1.45,.5,1)}
-.wr{position:absolute;left:0;top:0;width:100%;height:110px;pointer-events:none;z-index:3;transform-origin:50% 0;animation:wrk .9s ease-out forwards}
-@keyframes wrk{0%{opacity:0;transform:scaleY(.4)}20%{opacity:1;transform:none}100%{opacity:0;transform:scaleY(1.15)}}
+.wr{position:absolute;left:0;top:0;width:100%;height:190px;pointer-events:none;z-index:3;transform-origin:50% 0;animation:wrk 1.25s ease-out forwards}
+@keyframes wrk{0%{opacity:0;transform:scale(.3,.2)}22%{opacity:1;transform:scale(1,1)}70%{opacity:1;transform:scale(1,1.05)}100%{opacity:0;transform:scale(1.05,1.2)}}
 #app.pull{will-change:transform}#app.relx{transition:transform .62s cubic-bezier(.34,1.45,.5,1)}
 html,body{overscroll-behavior-y:contain}
 /* owners list */
@@ -790,11 +793,10 @@ g.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));g.removeAttribute
 const bg=cs.backgroundColor,tr=!bg||bg=='transparent'||/rgba\(.*,\s*0\)$/.test(bg);
 g.style.cssText+=`;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;box-sizing:border-box;overflow:hidden;z-index:4;pointer-events:none;background:${tr?getComputedStyle(document.body).backgroundColor:bg}`;
 document.body.appendChild(g);document.documentElement.style.overflowX='hidden';
-const dir=i>prev?1:-1,pb=M.style.background,pp=M.style.position,pz=M.style.zIndex;
-g.style.zIndex=dir>0?4:6;
-M.style.background=g.style.background;if(dir>0){M.style.position='relative';M.style.zIndex=5}
-renderNow(i);
-iosAnim(g,M,dir,r.width,520,()=>{M.style.background=pb;M.style.position=pp;M.style.zIndex=pz;document.documentElement.style.overflowX=''},true)}
+const dir=i>prev?1:-1;
+g.style.zIndex=4;
+renderNow(i);fadeOut(g,170);document.documentElement.style.overflowX='';
+stagger(items(M),dir,90)}
 function renderNow(i){cp=i;mark(i);const M=$('main');tab=['home','','','','','me'][i];scrollTo(0,0);
 if(i==0)home();
 if(i==1)M.innerHTML=histHTML();
@@ -817,27 +819,22 @@ const ok=t=>!busy&&!$('app').hidden&&!ovl&&scrollY<=0&&!(t.closest&&t.closest('.
 const set=(h,dx)=>{ptr.style.display='block';arm.style.height=(h+70+22)+'px';arm.style.transform=`rotate(${Math.max(-22,Math.min(22,(dx||0)*.14))}deg)`;app.style.transform=h?`translateY(${h}px)`:''};
 function start(x,y,t){if(!ok(t))return;y0=y;x0=x;on=1;lock=0;d=0}
 function move(x,y,e){if(!on)return;const dy=y-y0,dx=x-x0;if(!lock){if(Math.abs(dy)<6&&Math.abs(dx)<6)return;if(dy>0&&Math.abs(dy)>Math.abs(dx)*1.1&&scrollY<=0)lock=1;else{on=0;return}}
-if(e.cancelable)e.preventDefault();d=Math.max(0,150*(1-Math.exp(-dy/230)));ptr.classList.remove('rel','pinch');app.classList.remove('relx');app.classList.add('pull');set(d,dx)}
-function end(){if(!on)return;on=0;if(!lock)return;lock=0;busy=1;const was=d;
+if(e.cancelable)e.preventDefault();document.body.style.userSelect='none';d=Math.max(0,150*(1-Math.exp(-dy/230)));ptr.classList.remove('rel','pinch');ptr.classList.add('seek');app.classList.remove('relx');app.classList.add('pull');set(d,dx)}
+function end(){document.body.style.userSelect='';if(!on)return;on=0;if(!lock)return;lock=0;busy=1;const was=d;
 const finish=()=>{ptr.classList.add('rel');app.classList.add('relx');arm.style.transform='rotate(0deg)';app.style.transform='';arm.style.height='92px';
 setTimeout(()=>{arm.style.transition='transform .4s cubic-bezier(.5,0,.8,.4),opacity .4s';arm.style.transform='translateY(-140px)';arm.style.opacity='0'},330);
-setTimeout(()=>{ptr.style.display='none';ptr.classList.remove('rel','pinch');arm.style.cssText='';app.classList.remove('relx','pull');app.style.transform='';busy=0},820)};
-if(was>40){ptr.classList.add('pinch');const w=document.createElementNS('http://www.w3.org/2000/svg','svg');w.setAttribute('class','wr');w.setAttribute('viewBox','0 0 400 110');w.setAttribute('preserveAspectRatio','none');
-let p='';for(let k=0;k<13;k++){const a=(k/12)*Math.PI*.86+Math.PI*.07,L=45+((k*37)%50),x=200+Math.cos(a)*L*2.2,yy=Math.sin(a)*L,cx=200+Math.cos(a)*L*1.1+((k%2)?9:-9),cy=Math.sin(a)*L*.5;p+=`<path d="M200 0Q${cx} ${cy} ${x} ${yy}" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="2.2" stroke-linecap="round"/><path d="M201.5 1.5Q${cx+1.5} ${cy+1.5} ${x+1.5} ${yy+1.5}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.1" stroke-linecap="round"/>`}
-w.innerHTML=p;app.appendChild(w);setTimeout(()=>w.remove(),950);setTimeout(finish,230)}else finish()}
+setTimeout(()=>{ptr.style.display='none';ptr.classList.remove('rel','pinch','seek');arm.style.cssText='';app.classList.remove('relx','pull');app.style.transform='';busy=0},860)};
+if(was>40){ptr.classList.remove('seek');ptr.classList.add('pinch');const w=document.createElementNS('http://www.w3.org/2000/svg','svg');w.setAttribute('class','wr');w.setAttribute('viewBox','0 0 400 190');w.setAttribute('preserveAspectRatio','none');
+let p='<circle cx="200" cy="2" r="5" fill="rgba(0,0,0,.35)"/>';for(let k=0;k<19;k++){const a=(k/18)*Math.PI*.9+Math.PI*.05,L=70+((k*53)%70),x=200+Math.cos(a)*L*2.3,yy=Math.sin(a)*L*1.2,cx=200+Math.cos(a)*L*1.2+((k%2)?14:-14),cy=Math.sin(a)*L*.5;p+=`<path d="M200 2Q${cx} ${cy} ${x} ${yy}" fill="none" stroke="rgba(0,0,0,.42)" stroke-width="3.4" stroke-linecap="round"/><path d="M202.5 3.5Q${cx+2.5} ${cy+2.5} ${x+2.5} ${yy+2.5}" fill="none" stroke="rgba(255,255,255,.34)" stroke-width="1.6" stroke-linecap="round"/>`}
+w.innerHTML=p;app.appendChild(w);setTimeout(()=>w.remove(),1300);setTimeout(finish,360)}else{ptr.classList.remove('seek');finish()}}
 addEventListener('touchstart',e=>start(e.touches[0].clientX,e.touches[0].clientY,e.target),{passive:true});
 addEventListener('touchmove',e=>move(e.touches[0].clientX,e.touches[0].clientY,e),{passive:false});
 addEventListener('touchend',end);addEventListener('touchcancel',end);
 addEventListener('mousedown',e=>{if(e.button==0)start(e.clientX,e.clientY,e.target)});addEventListener('mousemove',e=>move(e.clientX,e.clientY,e));addEventListener('mouseup',end)})();
-/* iOS style push */
-function iosAnim(o,n,dir,W,ms,top,shadow){const e='cubic-bezier(.32,.72,0,1)',D='brightness(.72)',N='brightness(1)';
-const par=`translateX(${-W*.3}px)`,
-oK=dir>0?[{transform:'translateX(0)',filter:N},{transform:par,filter:D}]:[{transform:'translateX(0)'},{transform:`translateX(${W}px)`}],
-nK=dir>0?[{transform:`translateX(${W}px)`},{transform:'translateX(0)'}]:[{transform:par,filter:D},{transform:'translateX(0)',filter:N}];
-const t=dir>0?n:o;if(shadow)t.style.boxShadow='-10px 0 30px rgba(0,0,0,.35)';
-const clean=()=>{if(shadow)t.style.boxShadow='';if(top)top()};
-const a=o.animate(oK,{duration:ms,easing:e,fill:'forwards'});a.onfinish=a.oncancel=()=>{o.remove();clean()};
-n.animate(nK,{duration:ms,easing:e})}
+/* staggered content-in page transition */
+function items(M){const o=[];[...M.children].forEach(c=>{if(c.matches('.ows,.tps,.chips,.kpis,.grid,.list')&&c.children.length>1)o.push(...c.children);else o.push(c)});return o}
+function stagger(els,dir,base){const e='cubic-bezier(.2,.8,.2,1)';els.forEach((el,k)=>{if(!el.animate)return;const dl=(base||0)+Math.min(k*55,520);el.animate([{opacity:0,transform:`translate(${dir*16}px,26px) scale(.96)`,filter:'blur(3px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:620,delay:dl,easing:e,fill:'backwards'})})}
+function fadeOut(g,ms){const a=g.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-10px) scale(.985)'}],{duration:ms,easing:'ease-in',fill:'forwards'});a.onfinish=a.oncancel=()=>g.remove()}
 /* search */
 const hints=['Search an admin name','Search Page developer','Search Provider team','Search Web developer'];let hi=0;
 const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -870,7 +867,7 @@ if(same||RM()){old.replaceWith(nw);return}
 const r=old.getBoundingClientRect();if(!r.width){old.replaceWith(nw);return}
 old.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));old.inert=true;
 old.style.cssText+=`;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;margin:0;z-index:3;pointer-events:none;animation:none`;
-old.style.zIndex=dir>0?0:6;old.before(nw);iosAnim(old,nw,dir,innerWidth,520,null,false)};
+old.style.zIndex=6;old.before(nw);fadeOut(old,170);nw.animate([{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:420,delay:60,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});stagger([...nw.querySelector('.lgf').children],dir,110)};
 const login=()=>(AR=-1,wrap(`<h2>Welcome back</h2><p class="sub">Sign in to continue</p>${inp('email','Email','email')}${inp('pw','Password','password')}<button class="g" onclick="pw.type=pw.type=='password'?'text':'password'">Show password</button><button class="g" onclick="forgot()">Forgot password?</button><button onclick="doLogin(this)">Login</button><button class="g" onclick="st=0;data={};authPush(0);step()">Don't have an account? Sign up</button>`));
 const step0=()=>(AR=st,wrap(`<h2>Create your account</h2><div class="card"><b>Step ${st+1} of 6</b><div class="bar"><i style="width:${(st+1)*100/6}%"></i></div></div>${STEPS[st]()}<button onclick="next(this)">${st<5?'Next':'Sign up'}</button><button class="g" onclick="history.state&&history.state.a>=0?history.back():login()">Back</button>`));
 const doLogin=b=>{b.classList.add('load');A.signInWithEmailAndPassword($('email').value,$('pw').value).catch(e=>{b.classList.remove('load');alert(e.message)})};
