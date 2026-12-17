@@ -920,4 +920,17 @@ if(ovl){ovl=0;closeUI();return}
 if(s.p!=null)render(s.p)});
 try{if(localStorage.mvbdIn){$('app').hidden=false;$('app').inert=$('nav').inert=true;$('main').innerHTML='<p style="text-align:center;margin-top:40px;opacity:.6">Loading…</p>'}}catch(_){}
 A.onAuthStateChanged(u=>{if(u?.isAnonymous)return A.signOut();if(busy)return;if(!u){try{localStorage.removeItem('mvbdIn')}catch(_){}$('app').hidden=true}$('auth').hidden=false;u?enter():(login(),history.replaceState({a:-1},''))});
-</script></body></html>
+</script><style>@media(min-width:900px){
+#nav.bot{display:flex!important;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:6px;top:0;bottom:0;left:0;right:auto;width:220px;max-width:none;margin:0;padding:24px 14px;border-radius:0;transform:none}
+#nav.bot .nv,#nav.bot .nv.on{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;width:100%;min-height:46px;padding:10px 14px;font-size:14px}
+#nav.bot .nt{display:inline!important;font-size:14px}
+.w{max-width:none!important;margin:0 0 0 220px!important;padding:0 32px 40px!important}
+header{margin:0!important;border-radius:0!important;padding:0!important}
+header,main{max-width:1100px;margin-left:auto!important;margin-right:auto!important}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;align-content:start;padding:10px 0 40px!important;min-height:0!important;border-radius:0!important}
+main>*{grid-column:1/-1;min-width:0}
+main>.rkc,main>.rc~.rc,main>.card[onclick^="task"]{grid-column:auto;align-self:start}
+main>.card[style]{width:100%;max-width:680px;justify-self:center}
+#sheet{max-width:640px!important}
+.lg,.lg[id]{max-width:440px!important;min-height:0!important}
+}</style></body></html>
