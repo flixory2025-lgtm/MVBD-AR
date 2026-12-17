@@ -539,6 +539,30 @@ header{background:#000}
 #body{padding-top:30px;flex:1}
 #body .pf .cover{margin-top:-30px}
 #shade{background:rgba(0,0,0,.55);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+/* report layout */
+.rc{background:linear-gradient(165deg,#18181d,#0b0b0e 70%);border:1px solid rgba(255,255,255,.07);border-radius:26px;padding:16px 16px 8px;margin:14px 0;box-shadow:0 18px 40px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.07);cursor:default}
+.rh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.hi{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(108,140,255,.16);color:#8aa4ff;flex:none}
+.hi svg,.mi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rt{flex:1;min-width:0}.rt b{display:block;font-size:15px}.rt small{font-size:11px;color:var(--mu)}
+.dp{font-weight:700;font-size:13px;padding:5px 11px;border-radius:20px;background:rgba(198,242,74,.12);color:#c6f24a}
+.ds{width:auto!important;margin:0!important;padding:8px 28px 8px 12px!important;border-radius:12px!important;font-size:12px;font-weight:600;-webkit-appearance:none;appearance:none;background:rgba(255,255,255,.06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23ccc' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 10px center!important;border:1px solid rgba(255,255,255,.1)!important;color:#fff!important;box-shadow:none!important}
+.ov{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:#c9c9d0;margin-bottom:8px}.ov b{font-size:28px;color:#fff}
+.mr{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.05)}
+.mr.tx{align-items:flex-start}
+.mi{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
+.mb{flex:1;min-width:0}
+.mt{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;margin-bottom:6px}
+.mt span{color:#c9c9d0;line-height:1.3}.mt b{font-size:13px;white-space:nowrap}.mt small{color:var(--mu);font-weight:400}
+.mbar{height:8px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden;box-shadow:none}
+.mbar.big{height:12px;margin-bottom:12px}
+.mbar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--c,#6c8cff) 55%,#000),var(--c,#6c8cff));animation:gw .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes gw{from{width:0}}
+.mp{width:42px;text-align:right;font-weight:700;font-size:13px;flex:none}
+.mv{margin:0;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word;color:#e8e8ec}
+.yn{font-size:12px;font-weight:700;padding:5px 12px;border-radius:20px;flex:none}.yn.y{background:rgba(74,222,128,.14);color:#4ade80}.yn.n{background:rgba(255,107,107,.14);color:#ff7b7b}
+.rc a{color:#8aa4ff;word-break:break-all}
+.tg{color:var(--g);font-size:11px;margin-left:8px;font-weight:600}
 </style>
 </head><body>
 <span class="orb o1 bgo"></span><span class="orb o2 bgo"></span><div id="auth" hidden></div>
@@ -563,19 +587,24 @@ const FIELDS={page:{posts:'Posts today',followers:'New followers/members',eng:'L
 provider:{movies:'Movies uploaded',series:'Series uploaded',source:'Download source',dl:'Movies downloaded'},
 web:{uploads:'Movies uploaded to mini app',projects:'Number of projects worked on',names:'Project names',hours:'Hours spent',failed:'Failed attempts'},
 support:{visits:'Places visited',where:'Where did you visit?',people:'People supported',success:'Successful results',fail:'Failed results'},
-planning:{plans:'Plans made',research:'Research completed',errors:'Errors checked? (yes/no)',rating:'Build rating (0-10)',hours:'Work time (hours)'}};
+planning:{plans:'Plans made',research:'Research completed?',errors:'Errors checked?',rating:'Build rating (0-10)',hours:'Work time (hours)'}};
 const TEXT=['updates','source','names','where','success','fail','research','errors'];
 let me,users=[],reps=[],adj=[],tasks=[],filter='today';
 const RANGE={today:[0,0],yesterday:[1,1],'7 days':[6,0],'30 days':[29,0]};
 
+/* metric kinds and admin-set daily targets */
+const KIND={errors:'yn',research:'yn',rating:'rate'};
+const kind=k=>KIND[k]||(TEXT.includes(k)?'txt':'num');
+const DEF={page:{posts:10,followers:20,eng:20,mins:5},provider:{movies:10,series:5},web:{projects:1,hours:1},support:{people:30},planning:{plans:3,errors:1,rating:10}};
+let TG={};
+const tgt=(team,k)=>{const t=TG[team],v=t&&t[k]!=null?+t[k]:(DEF[team]||{})[k];return v>0?v:0};
+function metricScore(k,team,r,N){const t=tgt(team,k);if(!t)return null;const kd=kind(k);if(kd=='txt')return null;
+if(kd=='yn')return Math.min(1,r.filter(x=>/^y/i.test(x.d[k]||'')).length/N);
+const s=r.reduce((a,x)=>a+(kd=='rate'?Math.min(10,+x.d[k]||0):(+x.d[k]||0)),0);return Math.min(1,s/(t*N))}
 function pct(u,f){const[a,b]=RANGE[f];let ds=[];for(let i=b;i<=a;i++){const d=day(i);ds.push(d)}
 const N=ds.length||1,O=adj.filter(x=>x.uid==u.id&&ds.includes(x.date)),r=reps.filter(x=>x.uid==u.id&&ds.includes(x.date)&&!O.some(o=>o.date==x.date&&o.override!=null));
-const s=k=>r.reduce((t,x)=>t+(+x.d[k]||0),0),c=(k,t)=>Math.min(1,s(k)/(t*N));let v=0;
-if(u.pos=='page')v=(c('posts',10)+c('followers',20)+c('eng',20)+c('mins',5))*25;
-if(u.pos=='provider')v=(c('movies',10)+c('series',5))*50;
-if(u.pos=='web')v=(c('projects',1)+c('hours',1))*35;
-if(u.pos=='support')v=c('people',30)*100;
-if(u.pos=='planning'){v=c('plans',3)*70+Math.min(1,r.filter(x=>/^y/i.test(x.d.errors)).length/N)*15+Math.min(1,r.reduce((t,x)=>t+Math.min(10,+x.d.rating||0),0)/(10*N))*15}
+const ms=Object.keys(FIELDS[u.pos]||{}).map(k=>metricScore(k,u.pos,r,N)).filter(x=>x!=null);
+let v=ms.length?ms.reduce((t,x)=>t+x,0)/ms.length*100:0;
 /* admin override / bonus */
 O.forEach(x=>v+=((x.override??0)+(x.bonus||0))/N);
 return Math.round(Math.max(0,Math.min(100,v)))}
@@ -601,7 +630,7 @@ function home(f){if(f)filter=f;tab='home';const p=pct(me,'today');$('main').inne
 <div class="card" onclick="open_(me.id)"><div class="row"><b>Today’s progress</b><b style="text-align:right;font-size:18px">${p}%</b></div><div class="bar"><i style="width:${p}%"></i></div></div><h3>Team ranking</h3>${chips(filter,'home')}${rank().map((u,i)=>card(u,i,filter)).join('')}`}
 let subs=[],ready;
 function load(){return ready||(ready=new Promise((ok,no)=>{const got=new Set;const watch=(n,q,set)=>subs.push(q.onSnapshot(s=>{set(s.docs.map(d=>({id:d.id,...d.data()})));me=users.find(u=>u.id==A.currentUser?.uid);got.add(n);if(got.size==4){ok();if(me&&tab=='home'&&!$('app').hidden){const y=scrollY;home();scrollTo(0,y)}}},no));
-watch(1,D.collection('users'),x=>users=x);watch(2,D.collection('reports').where('date','>=',day(29)),x=>reps=x);watch(3,D.collection('adjust').where('date','>=',day(29)),x=>adj=x);watch(4,D.collection('tasks'),x=>tasks=x)}))}
+watch(1,D.collection('users'),x=>users=x);watch(2,D.collection('reports').where('date','>=',day(29)),x=>reps=x);watch(3,D.collection('adjust').where('date','>=',day(29)),x=>{const c=x.find(d=>d.id=='__targets__');TG=c&&c.t||{};adj=x.filter(d=>d.id!='__targets__')});watch(4,D.collection('tasks'),x=>tasks=x)}))}
 
 /* sheet and side */
 const sheet=$('sheet');let sy,dy;
@@ -617,7 +646,34 @@ $('grab').onpointerup=$('grab').onpointercancel=()=>{sy=null;sheet.style.transit
 let cur,rf='today',pt=1;
 const info=u=>[['Date of birth',u.dob],['Joined',u.join],['Phone',u.brand+' '+u.model],['RAM / ROM',u.ram+' / '+u.rom],['Experience',u.exp]].map(x=>`<div class="card"><small>${x[0]}</small><br>${esc(x[1])}</div>`).join('');
 const link=l=>/^https?:\/\//i.test(l)?`<a href="${esc(l)}" target="_blank" rel="noopener">${esc(l)}</a><br>`:esc(l)+'<br>';
-function list(u,r){return r.sort((a,b)=>b.at-a.at).map(x=>`<div class="card"><b>${x.date}</b>${Object.entries(x.d).map(([k,v])=>`<p><small>${FIELDS[u.pos][k]||k}</small><br>${esc(v)}</p>`).join('')}${(x.links||[]).map(link).join('')}</div>`).join('')||'<p><small>No reports for this period.</small></p>'}
+Object.assign(I,{film:'M4 5h16v14H4zM8 5v14M16 5v14M4 9h4M4 15h4M16 9h4M16 15h4',check:'M5 13l4 4L19 7',down:'M12 4v12M7 11l5 5 5-5M5 20h14',up:'M12 20V8M7 13l5-5 5 5M5 4h14',globe:'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',pin:'M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11zM12 12a2 2 0 100-4 2 2 0 000 4z',people:'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 20a7 7 0 0114 0M17 11a3 3 0 100-6M22 20a6 6 0 00-4-5.6',x:'M6 6l12 12M18 6L6 18'});
+const FICON={posts:'edit',followers:'people',eng:'chat',mins:'slot',updates:'edit',movies:'film',series:'film',source:'globe',dl:'down',uploads:'up',projects:'book',names:'edit',hours:'slot',failed:'x',visits:'pin',where:'pin',people:'people',success:'check',fail:'x',plans:'book',research:'globe',errors:'check',rating:'star'};
+const COL=['#6c8cff','#5fc8ff','#b06cff','#2dd4bf','#ff6bb5','#f5a524','#a3e635'];
+const RLAB={today:'Today',yesterday:'Yesterday','7 days':'Last 7 days','30 days':'This month'};
+const rsel=(f,fn)=>`<select class="ds" onchange="${fn}">${['today','yesterday','7 days','30 days'].map(k=>`<option value="${k}"${k==f?' selected':''}>${RLAB[k]}</option>`).join('')}</select>`;
+const fmtD=d=>new Date(d+'T00:00:00').toLocaleDateString('en',{weekday:'short',day:'numeric',month:'short'});
+const mico=(k,i)=>`<div class="mi" style="--c:${COL[i%COL.length]}">${ic(FICON[k]||'ana')}</div>`;
+const brow=(t,k,val,sub,sc,i)=>{const p=Math.round(sc*100);return `<div class="mr">${mico(k,i)}<div class="mb"><div class="mt"><span>${esc(FIELDS[t][k]||k)}</span><b>${esc(val)}<small>${sub}</small></b></div><div class="mbar"><i style="width:${p}%;--c:${COL[i%COL.length]}"></i></div></div><span class="mp">${p}%</span></div>`};
+function mrow(t,k,v,i){const kd=kind(k),lab=esc(FIELDS[t][k]||k),tg=tgt(t,k);
+if(kd=='yn'&&/^[yn]/i.test(v)){const y=/^y/i.test(v);return `<div class="mr">${mico(k,i)}<div class="mb"><div class="mt"><span>${lab}</span></div></div><span class="yn ${y?'y':'n'}">${y?'Yes':'No'}</span></div>`}
+if(kd=='txt'||kd=='yn')return `<div class="mr tx">${mico(k,i)}<div class="mb"><div class="mt"><span>${lab}</span></div><p class="mv">${esc(v)}</p></div></div>`;
+if(tg)return brow(t,k,v,' / '+tg,Math.min(1,(+v||0)/tg),i);
+return `<div class="mr">${mico(k,i)}<div class="mb"><div class="mt"><span>${lab}</span><b>${esc(v)}</b></div></div></div>`}
+function dayCard(u,x){const t=u.pos,F=FIELDS[t],tm=new Date(x.at).toLocaleTimeString('en',{hour:'numeric',minute:'2-digit'});
+const rows=Object.keys(F).map((k,i)=>x.d[k]==null||x.d[k]===''?'':mrow(t,k,x.d[k],i)).join('');
+const ls=(x.links||[]).length?`<div class="mr tx"><div class="mi" style="--c:#5fc8ff">${ic('globe')}</div><div class="mb"><div class="mt"><span>Links</span></div><p class="mv">${x.links.map(link).join('')}</p></div></div>`:'';
+return `<div class="rc"><div class="rh"><span class="hi">${ic('ana')}</span><div class="rt"><b>${fmtD(x.date)}</b><small>Submitted ${tm}</small></div><span class="dp">${pct1(u,x.date)}%</span></div>${rows}${ls}</div>`}
+function summary(u,f,fn){const[a,b]=RANGE[f],N=a-b+1,t=u.pos,F=FIELDS[t],r=reps.filter(x=>x.uid==u.id&&x.date>=day(a)&&x.date<=day(b)),ov=pct(u,f);
+const rows=Object.keys(F).filter(k=>tgt(t,k)&&kind(k)!='txt').map((k,i)=>{const kd=kind(k),tg=tgt(t,k),sc=metricScore(k,t,r,N)||0;let val,sub;
+if(kd=='yn'){val=r.filter(x=>/^y/i.test(x.d[k]||'')).length;sub=' / '+N+' day'+(N>1?'s':'')}
+else if(kd=='rate'){val=(r.reduce((q,x)=>q+Math.min(10,+x.d[k]||0),0)/N).toFixed(1);sub=' avg / '+tg}
+else{val=Math.round(r.reduce((q,x)=>q+(+x.d[k]||0),0)*10)/10;sub=' / '+Math.round(tg*N*10)/10}
+return brow(t,k,val,sub,sc,i)}).join('');
+return `<div class="rc"><div class="rh"><span class="hi">${ic('ana')}</span><div class="rt"><b>Report summary</b><small>${RLAB[f]} · ${r.length} report${r.length==1?'':'s'}</small></div>${rsel(f,fn)}</div><div class="ov"><span>Overall performance</span><b>${ov}%</b></div><div class="mbar big"><i style="width:${ov}%;--c:#c6f24a"></i></div>${rows||'<p class="mv" style="padding:10px 0;color:var(--mu)">No daily targets set for this team yet.</p>'}</div>`}
+function reportView(u,f,fn){const[a,b]=RANGE[f],r=reps.filter(x=>x.uid==u.id&&x.date>=day(a)&&x.date<=day(b)).sort((p,q)=>q.at-p.at);
+return summary(u,f,fn)+(r.map(x=>dayCard(u,x)).join('')||'<div class="rc"><p class="mv" style="color:var(--mu);padding-bottom:10px">No reports for this period.</p></div>')}
+let hf='30 days';const histHTML=()=>'<h2>My history</h2>'+reportView(me,hf,'histSel(this.value)');
+const histSel=v=>{hf=v;if(cp==1)$('main').innerHTML=histHTML()};
 const ring=(p,v,l,c)=>`<div><div class="ring" style="--p:${p}%;--c:${c}">${v}</div><small>${l}</small></div>`;
 function profile(u){const[a,b]=RANGE[rf],r=reps.filter(x=>x.uid==u.id&&x.date>=day(a)&&x.date<=day(b));
 const v=[...Array(28)].map((_,i)=>pct1(u,day(27-i))),dates=[...new Set(reps.filter(x=>x.uid==u.id).map(x=>x.date))];
@@ -625,7 +681,7 @@ const best=v.some(x=>x)?new Date(day(27-v.indexOf(Math.max(...v)))).toLocaleDate
 const tabs=`<div class="tabs">${['Reports','Statistic','About'].map((t,i)=>`<button class="${i==pt?'on':''}" onclick="pt=${i};redraw()">${t}</button>`).join('')}</div>`;
 const stat=`${chips(rf,'rep')}<div class="row" style="text-align:center;margin:14px 0">${ring(pct(u,rf),pct(u,rf)+'%','Performance','#c6f24a')}${ring(Math.min(100,r.length*100/(a-b+1)),r.length,'Reports','#4d7c0f')}${ring(dates.length*100/30,dates.length,'Active days','#8fc31f')}</div>
 <h3>Trend for the last 4 weeks</h3><div class="row mini">${[['Team',u.pos],['Best day',best],['Per week',(v.filter(x=>x).length/4).toFixed(1)]].map(x=>`<div class="card"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div><div class="card heat">${v.map(p=>`<i style="${p?`background:${p>=70?'#4d7c0f':'#a3d92b'}`:''}"></i>`).join('')}</div>`;
-return `<div class="pf"><div class="cover"${covSt(u)}></div>${img(u)}<h2>${esc(u.name)}</h2><small>${TEAMS[u.pos]} · Joined ${esc(u.join)}</small><p style="margin:8px 20px;color:#aaa">${esc(u.bio)}</p>${postImg(u)}</div>${tabs}${pt==0?chips(rf,'rep')+list(u,r):pt==1?stat:info(u)}`}
+return `<div class="pf"><div class="cover"${covSt(u)}></div>${img(u)}<h2>${esc(u.name)}</h2><small>${TEAMS[u.pos]} · Joined ${esc(u.join)}</small><p style="margin:8px 20px;color:#aaa">${esc(u.bio)}</p>${postImg(u)}</div>${tabs}${pt==0?reportView(u,rf,'rep(this.value)'):pt==1?stat:info(u)}`}
 function open_(id){cur=users.find(u=>u.id==id);rf='today';pt=1;show(profile(cur))}
 const redraw=()=>{const h=profile(cur);if(tab=='me'&&!$('sheet').style.transform)$('main').innerHTML=h;else $('body').innerHTML=h};
 const rep=f=>{rf=f;redraw()};
@@ -640,8 +696,9 @@ const mark=i=>document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on
 function go(i){closeUI();if(i==6)return A.signOut().then(()=>location.reload());if(ovl){ovl=0;if(i===cp){skip=1;history.back()}else history.replaceState({p:i},'')}else if(i!==cp)history.pushState({p:i},'');render(i)}
 function render(i){cp=i;mark(i);fx();const M=$('main');tab=['home','','','','','me'][i];scrollTo(0,0);
 if(i==0)home();
-if(i==1)M.innerHTML='<h2>My history</h2>'+list(me,reps.filter(x=>x.uid==me.id))+'<small>Last 30 days</small>';
-if(i==2)M.innerHTML=`<h2>Quick report</h2><div class="card" style="cursor:default">${Object.entries(FIELDS[me.pos]).map(([k,l])=>`<small>${l}</small><input id="f_${k}" ${TEXT.includes(k)?'':'type="number" min="0" step="any"'}>`).join('')}<div id="links"></div><button class="g" onclick="addLink()">+ Add link</button> <button onclick="submit_(this)">Submit report</button></div>`;
+if(i==1)M.innerHTML=histHTML();
+if(i==2)M.innerHTML=`<h2>Quick report</h2><div class="card" style="cursor:default">${Object.entries(FIELDS[me.pos]).map(([k,l])=>{const kd=kind(k),tg=tgt(me.pos,k),h=`<small>${l}${tg&&kd=='num'?`<span class="tg">Target ${tg}/day</span>`:tg&&kd=='rate'?`<span class="tg">Target ${tg}/10</span>`:''}</small>`;
+return h+(kd=='yn'?`<select id="f_${k}"><option value="">Select…</option><option>Yes</option><option>No</option></select>`:kd=='rate'?`<select id="f_${k}"><option value="">Select rating…</option>${[...Array(11).keys()].map(n=>`<option>${n}</option>`).join('')}</select>`:`<input id="f_${k}" ${kd=='txt'?'':'type="number" inputmode="decimal" min="0" step="any"'}>`)}).join('')}<div id="links"></div><button class="g" onclick="addLink()">+ Add link</button> <button onclick="submit_(this)">Submit report</button></div>`;
 if(i==3)M.innerHTML='<h2>All reports</h2>'+rank().map((u,n)=>card(u,n,'today')).join('');
 if(i==4)M.innerHTML='<h2>Tasks</h2>'+(tasks.map((t,n)=>t.team==me.pos||t.team=='all'?`<div class="card" onclick="task(${n})"><b>${esc(t.title)}</b><br><small>${esc((t.body||'').slice(0,70))}</small></div>`:'').join('')||'<small>No tasks yet.</small>');
 if(i==5){cur=me;rf='today';pt=1;M.innerHTML=profile(me)+'<button onclick="edit()">Edit profile</button>'}}
@@ -678,7 +735,7 @@ const forgot=()=>$('email').value?A.sendPasswordResetEmail($('email').value).the
 async function next(btn){for(const e of $('auth').querySelectorAll('input,select,textarea')){if(!e.value.trim())return alert('All fields are required');data[e.id]=e.value.trim()}
 if(st<5){st++;authPush(st);return step()}
 btn.disabled=busy=true;btn.classList.add('load');const{email,pw,brand2,...p}=data;if(brand2)p.brand=brand2;
-try{const c=A.currentUser||(await A.createUserWithEmailAndPassword(email,pw)).user;await D.collection('users').doc(c.uid).set({...p,photo:'',created:day()});busy=false;enter()}catch(e){busy=false;btn.disabled=false;btn.classList.remove('load');alert(e.message)}}
+try{const c=A.currentUser||(await A.createUserWithEmailAndPassword(email,pw)).user;await D.collection('users').doc(c.uid).set({...p,email,photo:'',created:day()});busy=false;enter()}catch(e){busy=false;btn.disabled=false;btn.classList.remove('load');alert(e.message)}}
 async function enter(){try{await load();me=users.find(u=>u.id==A.currentUser.uid)}catch(e){return alert(e.message)}
 if(!me){login();$('auth').hidden=false;st=0;return step()}$('auth').hidden=true;$('app').hidden=false;cp=0;{const s=history.state||{},d=typeof s.a=='number'?s.a+1:0;if(d>0){pend=1;history.go(-d)}else history.replaceState({p:0},'')}home();mark(0);fx()}
 const authPush=k=>history.pushState({a:k},'');
