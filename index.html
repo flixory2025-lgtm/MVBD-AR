@@ -18,7 +18,7 @@ input,select,textarea{width:100%;padding:12px 16px;margin:5px 0;border-radius:24
 #intro i{position:absolute;width:150px;height:150px;border:2px solid #c6f24a;border-radius:50%;animation:ring 1s ease-out infinite}@keyframes ring{to{transform:scale(2.4);opacity:0}}
 .box{max-width:430px;margin:auto;padding:40px 16px;animation:up .25s both}.box button{width:100%;margin-top:8px;padding:13px}
 header{position:sticky;top:0;z-index:5;padding:8px 0;backdrop-filter:blur(14px);display:flex;gap:8px;align-items:center}
-.s{flex:1;position:relative}.s input{margin:0}#cube{position:absolute;left:17px;top:12px;pointer-events:none;color:#8d9477}
+.s{flex:1;position:relative}.s input{margin:0}#cube{position:absolute;left:17px;top:12px;pointer-events:none;color:#8d9477;height:20px;line-height:20px;width:calc(100% - 40px);perspective:260px}#cube span{position:absolute;left:0;top:0;white-space:nowrap;backface-visibility:hidden}
 .flip{animation:cube 2.6s infinite}@keyframes cube{0%{transform:perspective(200px) rotateX(-90deg);opacity:0}20%,80%{transform:none;opacity:1}100%{transform:perspective(200px) rotateX(90deg);opacity:0}}
 #sug{position:absolute;left:0;right:0;top:48px}#sug div{background:#20231a;padding:10px 15px;border-radius:14px;margin-bottom:4px}
 svg{width:100%;height:90px;margin-top:8px}
@@ -500,6 +500,7 @@ body{max-width:none;background:var(--bg);color:var(--tx)}body:before,body:after{
 #auth:not([hidden]){display:grid;position:static;min-height:100vh;background:var(--bg);overflow:hidden}.lg{display:block}.lgf>button{width:100%;margin-top:12px}.fi{margin-top:12px}
 .lg.shake{animation:shk .5s}button.load{pointer-events:none;opacity:.6;animation:blink .7s infinite alternate}@keyframes blink{to{opacity:.3}}
 .fi.fl input{padding-left:14px}.fi.fl label{left:14px}
+/* cube swap */.lg{animation:none}.lg.shake{animation:shk .5s}
 #toast{position:fixed;left:16px;right:16px;top:14px;max-width:400px;margin:auto;z-index:200;background:var(--bg);box-shadow:var(--out);border-radius:14px;padding:12px 16px;animation:up .3s}
 .rp{position:absolute;border-radius:50%;background:#fff8;pointer-events:none;animation:rp .6s forwards}@keyframes rp{to{transform:scale(4);opacity:0}}
 </style><script>
@@ -747,7 +748,16 @@ $('nav').innerHTML=nv('dash','Home',0)+nv('slot','History',1)+nv('edit','Report'
 let FXT;function fx(){const a=$('app');a.classList.remove('enter','back');void a.offsetWidth;a.classList.add('enter');clearTimeout(FXT);FXT=setTimeout(()=>a.classList.remove('enter'),950)}
 const mark=i=>document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',+b.dataset.i==i));
 function go(i){closeUI();if(i==6)return A.signOut().then(()=>location.reload());if(ovl){ovl=0;if(i===cp){skip=1;history.back()}else history.replaceState({p:i},'')}else if(i!==cp)history.pushState({p:i},'');render(i)}
-function render(i){cp=i;mark(i);fx();const M=$('main');tab=['home','','','','','me'][i];scrollTo(0,0);
+function render(i){const M=$('main'),prev=cp;if(i===prev||$('app').hidden||RM()||!M.firstChild)return renderNow(i);
+const r=M.getBoundingClientRect(),g=M.cloneNode(true),cs=getComputedStyle(M);
+g.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));g.removeAttribute('id');g.inert=true;
+const bg=cs.backgroundColor,tr=!bg||bg=='transparent'||/rgba\(.*,\s*0\)$/.test(bg);
+g.style.cssText+=`;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;box-sizing:border-box;overflow:hidden;z-index:4;pointer-events:none;background:${tr?getComputedStyle(document.body).backgroundColor:bg}`;
+document.body.appendChild(g);document.documentElement.style.overflowX='hidden';
+renderNow(i);
+cubeAnim(g,M,i>prev?1:-1,r.width,'Y',650,1500);
+setTimeout(()=>{document.documentElement.style.overflowX='';g.remove()},720)}
+function renderNow(i){cp=i;mark(i);const M=$('main');tab=['home','','','','','me'][i];scrollTo(0,0);
 if(i==0)home();
 if(i==1)M.innerHTML=histHTML();
 if(i==2)M.innerHTML=`<h2>Quick report</h2><div class="card" style="cursor:default">${Object.entries(FIELDS[me.pos]).map(([k,l])=>{const kd=kind(k),tg=tgt(me.pos,k),h=`<small>${l}${tg&&kd=='num'?`<span class="tg">Target ${tg}/day</span>`:tg&&kd=='rate'?`<span class="tg">Target ${tg}/10</span>`:''}</small>`;
@@ -765,7 +775,14 @@ async function save(){const o={};for(const k in EDIT){o[k]=$('e_'+k).value.trim(
 
 /* search */
 const hints=['Search an admin name','Search Page developer','Search Provider team','Search Web developer'];let hi=0;
-function cube(){const c=$('cube');c.hidden=!!$('q').value;c.className='';void c.offsetWidth;c.textContent=hints[hi++%4];c.className='flip'}cube();setInterval(cube,3200);
+const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function cubeAnim(o,n,dir,W,axis,ms,P){const h=W/2,A='rotate'+axis,f=a=>`perspective(${P}px) translateZ(${-h}px) ${A}(${a}deg) translateZ(${h}px)`,e='cubic-bezier(.65,0,.3,1)';
+const sg=axis=='Y'?-1:1;
+if(o){const a=o.animate([{transform:f(0),opacity:1},{transform:f(sg*90*dir),opacity:.15,offset:.75},{transform:f(sg*90*dir),opacity:0}],{duration:ms,easing:e,fill:'forwards'});a.onfinish=a.oncancel=()=>o.remove()}
+if(n)n.animate([{transform:f(-sg*90*dir),opacity:0},{transform:f(-sg*90*dir),opacity:.15,offset:.25},{transform:f(0),opacity:1}],{duration:ms,easing:e})}
+function cube(first){const c=$('cube');if(!c)return;const hid=!!$('q').value;c.hidden=hid;const t=hints[hi++%4],o=c.lastElementChild,n=document.createElement('span');n.textContent=t;c.appendChild(n);
+if(!o||first===true||hid||RM()){c.querySelectorAll('span').forEach(x=>{if(x!==n)x.remove()});return}
+cubeAnim(o,n,-1,c.offsetHeight||20,'X',700,260)}cube(true);setInterval(cube,3000);
 $('q').oninput=e=>{const q=e.target.value.toLowerCase().trim();$('cube').hidden=!!q;$('sug').innerHTML=q?users.filter(u=>(u.name+' '+TEAMS[u.pos]).toLowerCase().split(' ').some(w=>w.startsWith(q))||u.name.toLowerCase().startsWith(q)).slice(0,6).map(u=>`<div onclick="$('sug').innerHTML='';open_('${u.id}')">${esc(u.name)}</div>`).join(''):''};
 
 /* auth */
@@ -780,9 +797,17 @@ const STEPS=[()=>inp('name','Full name')+'<small>Date of birth</small>'+inp('dob
 ()=>inp('email','Email','email')+inp('pw','Password (min 6)','password')];
 function models(){const b=$('brand').value;$('mw').innerHTML=b=='Others'?inp('brand2','Type your brand')+inp('model','Type your model'):sel('model',PH[b].split(',').concat('Others'),'Model','onchange="if(this.value==\'Others\')this.outerHTML=inp(\'model\',\'Type your model\')"')}
 let st=0,data={},busy=false;
-const wrap=h=>$('auth').innerHTML=`<span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span><div class="lg"><div class="lgf"><div class="mob"><img src="https://i.postimg.cc/pTLzrXL8/39096.png" alt=""><b>MVBD <span>AR</span></b></div><div class="lock"><svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0110 0v3h1a1 1 0 011 1v9a1 1 0 01-1 1H6a1 1 0 01-1-1v-9a1 1 0 011-1zm2 0h6V7a3 3 0 00-6 0z"/></svg></div>${h}</div></div>`;
-const login=()=>wrap(`<h2>Welcome back</h2><p class="sub">Sign in to continue</p>${inp('email','Email','email')}${inp('pw','Password','password')}<button class="g" onclick="pw.type=pw.type=='password'?'text':'password'">Show password</button><button class="g" onclick="forgot()">Forgot password?</button><button onclick="doLogin(this)">Login</button><button class="g" onclick="st=0;data={};authPush(0);step()">Don't have an account? Sign up</button>`);
-const step0=()=>wrap(`<h2>Create your account</h2><div class="card"><b>Step ${st+1} of 6</b><div class="bar"><i style="width:${(st+1)*100/6}%"></i></div></div>${STEPS[st]()}<button onclick="next(this)">${st<5?'Next':'Sign up'}</button><button class="g" onclick="history.state&&history.state.a>=0?history.back():login()">Back</button>`);
+let AR=-1,PR=null;
+const wrap=h=>{const A_=$('auth'),old=A_.querySelector('.lg'),html=`<div class="lgf"><div class="mob"><img src="https://i.postimg.cc/pTLzrXL8/39096.png" alt=""><b>MVBD <span>AR</span></b></div><div class="lock"><svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0110 0v3h1a1 1 0 011 1v9a1 1 0 01-1 1H6a1 1 0 01-1-1v-9a1 1 0 011-1zm2 0h6V7a3 3 0 00-6 0z"/></svg></div>${h}</div>`,dir=PR==null||AR>=PR?1:-1,same=AR===PR;PR=AR;
+if(!old){A_.innerHTML=`<span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span><div class="lg">${html}</div>`;return}
+const nw=document.createElement('div');nw.className='lg';nw.innerHTML=html;
+if(same||RM()){old.replaceWith(nw);return}
+const r=old.getBoundingClientRect();if(!r.width){old.replaceWith(nw);return}
+old.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));old.inert=true;
+old.style.cssText+=`;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;margin:0;z-index:3;pointer-events:none;animation:none`;
+old.before(nw);cubeAnim(old,nw,dir,r.width,'Y',700,1400)};
+const login=()=>(AR=-1,wrap(`<h2>Welcome back</h2><p class="sub">Sign in to continue</p>${inp('email','Email','email')}${inp('pw','Password','password')}<button class="g" onclick="pw.type=pw.type=='password'?'text':'password'">Show password</button><button class="g" onclick="forgot()">Forgot password?</button><button onclick="doLogin(this)">Login</button><button class="g" onclick="st=0;data={};authPush(0);step()">Don't have an account? Sign up</button>`));
+const step0=()=>(AR=st,wrap(`<h2>Create your account</h2><div class="card"><b>Step ${st+1} of 6</b><div class="bar"><i style="width:${(st+1)*100/6}%"></i></div></div>${STEPS[st]()}<button onclick="next(this)">${st<5?'Next':'Sign up'}</button><button class="g" onclick="history.state&&history.state.a>=0?history.back():login()">Back</button>`));
 const doLogin=b=>{b.classList.add('load');A.signInWithEmailAndPassword($('email').value,$('pw').value).catch(e=>{b.classList.remove('load');alert(e.message)})};
 const forgot=()=>$('email').value?A.sendPasswordResetEmail($('email').value).then(()=>alert('Reset link sent')).catch(e=>alert(e.message)):alert('Enter your email first');
 async function next(btn){for(const e of $('auth').querySelectorAll('input,select,textarea')){if(!e.value.trim())return alert('All fields are required');data[e.id]=e.value.trim()}
