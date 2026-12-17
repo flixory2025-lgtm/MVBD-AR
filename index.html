@@ -507,7 +507,7 @@ window.alert=m=>{document.getElementById('toast')?.remove();const t=document.cre
 const skin=()=>document.querySelectorAll('button:not([data-k])').forEach(b=>{b.dataset.k=1;if(b.matches('.ib,.nv,.eye')||b.closest('.tabs'))return;if(b.closest('#auth'))b.classList.add(...(b.classList.contains('g')?['btn','o']:['lgbtn']));else b.classList.add(...(b.classList.contains('g')?['btn','o']:['btn']))});
 new MutationObserver(skin).observe(document.documentElement,{childList:true,subtree:true});addEventListener('DOMContentLoaded',skin);
 addEventListener('pointerdown',e=>{const b=e.target.closest?.('.btn,.nv,.stat,.tabs button,.seg button,.chips button,.ib,.hbtn,.lgbtn,.sl');if(!b||b.disabled)return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,i=document.createElement('span');i.className='rp';i.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(i);setTimeout(()=>i.remove(),600)});
-</script><style></style><script>const I={find:'M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4',chat:'M21 12a8 8 0 01-11.8 7L3 21l2-5.2A8 8 0 1121 12z',dash:'M3 12l9-9 9 9M5 10v10h14V10',book:'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4',slot:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2',edit:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',fin:'M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',cup:'M7 4h10v5a5 5 0 01-10 0zM5 5H3v2a3 3 0 003 3M19 5h2v2a3 3 0 01-3 3M12 14v4M8 20h8',pay:'M3 6h18v12H3zM3 10h18',out:'M9 4H5v16h4M16 8l4 4-4 4M20 12H9',ana:'M4 20V10M10 20V4M16 20v-7M22 20H2',set:'M12 15a3 3 0 100-6 3 3 0 000 6zM19 12l2-1-2-4-2 .6-1.5-1L15 4h-4l-.5 2.6-1.5 1L7 7l-2 4 2 1v2l-2 1 2 4 2-.6 1.5 1L11 20h4l.5-2.6 1.5-1 2 .6 2-4-2-1z',game:'M6 9h12a4 4 0 013.9 4.8l-.6 3A2.5 2.5 0 0118.9 19c-.8 0-1.6-.4-2.1-1l-1.3-1.5h-7L7.2 18c-.5.6-1.3 1-2.1 1a2.5 2.5 0 01-2.4-2.2l-.6-3A4 4 0 016 9zM8 12v4M6 14h4M15.5 13h.01M17.5 15h.01',user:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',menu:'M4 7h16M4 12h10M4 17h16'};const ic=k=>`<svg class="ic" viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;</script><style>#app[hidden]~#nav{display:none!important}.side .ni{display:grid;place-items:center;flex:none}.side .ni svg{display:block;margin:0}svg.tr{width:100%;height:auto;margin-top:10px;overflow:visible}.tr text{font-size:8px;fill:#697486}.tr .ln{stroke-dasharray:1;animation:dr 1.3s both}.tr .glow{filter:drop-shadow(0 5px 5px #4d7c0f66)}.tr .ar{animation:up .9s .3s both}.tr .tip{animation:up .5s 1s both;filter:drop-shadow(0 2px 4px #0003)}@keyframes dr{from{stroke-dashoffset:1}}.card:has(svg.tr){border:1.5px solid #ffffffd0;background:linear-gradient(150deg,#ffffffd9,#e4efdc 100%)}#sheet{z-index:45}</style><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"><style>
+</script><style></style><script>const I={find:'M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4',chat:'M21 12a8 8 0 01-11.8 7L3 21l2-5.2A8 8 0 1121 12z',dash:'M3 12l9-9 9 9M5 10v10h14V10',book:'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4',slot:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2',edit:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',fin:'M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',cup:'M7 4h10v5a5 5 0 01-10 0zM5 5H3v2a3 3 0 003 3M19 5h2v2a3 3 0 01-3 3M12 14v4M8 20h8',pay:'M3 6h18v12H3zM3 10h18',out:'M9 4H5v16h4M16 8l4 4-4 4M20 12H9',ana:'M4 20V10M10 20V4M16 20v-7M22 20H2',set:'M12 15a3 3 0 100-6 3 3 0 000 6zM19 12l2-1-2-4-2 .6-1.5-1L15 4h-4l-.5 2.6-1.5 1L7 7l-2 4 2 1v2l-2 1 2 4 2-.6 1.5 1L11 20h4l.5-2.6 1.5-1 2 .6 2-4-2-1z',game:'M6 9h12a4 4 0 013.9 4.8l-.6 3A2.5 2.5 0 0118.9 19c-.8 0-1.6-.4-2.1-1l-1.3-1.5h-7L7.2 18c-.5.6-1.3 1-2.1 1a2.5 2.5 0 01-2.4-2.2l-.6-3A4 4 0 016 9zM8 12v4M6 14h4M15.5 13h.01M17.5 15h.01',user:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',menu:'M4 7h16M4 12h10M4 17h16'};const ic=k=>`<svg class="ic" viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`;</script><style>#app[hidden]~#nav{display:none!important}.side .ni{display:grid;place-items:center;flex:none}.side .ni svg{display:block;margin:0}svg.tr{width:100%;height:auto;margin-top:10px;overflow:visible}.tr text{font-size:8px;fill:#697486}.tr .ln{stroke-dasharray:1;animation:dr 1.3s both}.tr .glow{filter:drop-shadow(0 5px 5px #4d7c0f66)}.tr .ar{animation:up .9s .3s both}.tr .tip{animation:up .5s 1s both;filter:drop-shadow(0 2px 4px #0003)}@keyframes dr{from{stroke-dashoffset:1}}.card:has(svg.tr){border:1.5px solid #ffffffd0;background:linear-gradient(150deg,#ffffffd9,#e4efdc 100%)}#sheet{z-index:45}</style><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet"><style>
 /* profile header: full-bleed cover that fades into the background */
 #sheet{overflow:hidden}
 .pf .cover{height:300px;margin:0 -16px;border-radius:0;background-size:cover!important;background-position:center top!important;-webkit-mask-image:linear-gradient(#000 52%,rgba(0,0,0,.55) 76%,transparent 100%);mask-image:linear-gradient(#000 52%,rgba(0,0,0,.55) 76%,transparent 100%)}
@@ -563,6 +563,35 @@ header{background:#000}
 .yn{font-size:12px;font-weight:700;padding:5px 12px;border-radius:20px;flex:none}.yn.y{background:rgba(74,222,128,.14);color:#4ade80}.yn.n{background:rgba(255,107,107,.14);color:#ff7b7b}
 .rc a{color:#8aa4ff;word-break:break-all}
 .tg{color:var(--g);font-size:11px;margin-left:8px;font-weight:600}
+/* rank, top performers, chart bubble */
+.rk{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;flex:none!important;width:28px;line-height:1}
+.rk b{font-size:17px;color:#fff}.rk .cw{width:22px;height:22px;margin-bottom:1px;fill:currentColor;filter:drop-shadow(0 2px 4px rgba(0,0,0,.55))}
+.rk.r1{color:#f5c542}.rk.r2{color:#d3d8e0}.rk.r3{color:#d98a4a}.rk.r1 b,.rk.r2 b,.rk.r3 b{color:currentColor}
+.who{display:flex!important;align-items:center;gap:10px;cursor:pointer;min-width:0}
+.rkc{position:relative;cursor:default}.rp2{flex:none!important;font-size:24px}
+.bub{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#111;border-radius:12px;padding:7px 12px;font-size:12px;line-height:1.35;z-index:6;box-shadow:0 10px 26px rgba(0,0,0,.6);white-space:nowrap;pointer-events:none;animation:pop .18s both;text-align:center}
+.bub b{display:block;font-size:10.5px;opacity:.6;font-weight:600}.bub span{font-weight:800;font-size:15px}
+.bub:after{content:"";position:absolute;top:100%;left:calc(50% + var(--ax,0px));margin-left:-6px;border:6px solid transparent;border-top-color:#fff}
+.bub em{font-style:normal;font-size:11px;margin-left:4px}.bub em.u{color:#16a34a}.bub em.d{color:#dc2626}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-90%) scale(.9)}}
+.tph{display:flex;align-items:baseline;justify-content:space-between}
+.tps{display:flex;gap:16px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:4px -15px 6px;padding:6px 15px 12px;cursor:grab;overscroll-behavior-x:contain}
+.tps::-webkit-scrollbar{display:none}
+.tp{flex:none;width:84px;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer}
+.tpv{display:flex;align-items:center;gap:3px;font-size:13px}.tpv b{font-weight:800}
+.tpv svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.tpv.up{color:#4ade80}.tpv.dn{color:#ff6b6b}
+.tpa{position:relative}.tps .av{width:80px!important;height:80px!important;border-radius:50%;object-fit:cover;display:block;-webkit-user-drag:none;user-select:none}
+.dot{position:absolute;right:1px;bottom:1px;width:22px;height:22px;border-radius:50%;background:#555;border:4px solid #000}.dot.on{background:#34c759}
+.tpn{font-family:'Caveat',cursive;font-size:20px;line-height:1;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}
+/* owners list */
+.ows{margin:12px 0 6px}
+.ow{display:flex;align-items:center;gap:12px;padding:9px 0}
+.ow .av{width:68px!important;height:68px!important;border-radius:50%;object-fit:cover;flex:none!important;background:#222}
+.owt{flex:1;min-width:0}
+.owt b{display:block;font-family:'Caveat',cursive;font-size:27px;line-height:1.05;font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.owt span{display:block;font-family:'Caveat',cursive;font-size:21px;line-height:1.15;color:#a3a3ab;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.owp{font-family:'Caveat',cursive;font-size:26px;font-weight:700;color:#c6f24a;align-self:flex-start;margin-top:4px;flex:none}
 </style>
 </head><body>
 <span class="orb o1 bgo"></span><span class="orb o2 bgo"></span><div id="auth" hidden></div>
@@ -596,41 +625,60 @@ const RANGE={today:[0,0],yesterday:[1,1],'7 days':[6,0],'30 days':[29,0]};
 const KIND={errors:'yn',research:'yn',rating:'rate'};
 const kind=k=>KIND[k]||(TEXT.includes(k)?'txt':'num');
 const DEF={page:{posts:10,followers:20,eng:20,mins:5},provider:{movies:10,series:5},web:{projects:1,hours:1},support:{people:30},planning:{plans:3,errors:1,rating:10}};
-let TG={};
-const tgt=(team,k)=>{const t=TG[team],v=t&&t[k]!=null?+t[k]:(DEF[team]||{})[k];return v>0?v:0};
-function metricScore(k,team,r,N){const t=tgt(team,k);if(!t)return null;const kd=kind(k);if(kd=='txt')return null;
-if(kd=='yn')return Math.min(1,r.filter(x=>/^y/i.test(x.d[k]||'')).length/N);
-const s=r.reduce((a,x)=>a+(kd=='rate'?Math.min(10,+x.d[k]||0):(+x.d[k]||0)),0);return Math.min(1,s/(t*N))}
+let TG={},OW={};
+const tgt=(team,k,d=day())=>{const a=Array.isArray(TG[team])?TG[team]:[];let v=null;for(const e of a)if(e.from<=d)v=e.v;const x=v&&v[k]!=null?+v[k]:(DEF[team]||{})[k];return x>0?x:0};
+function metricScore(k,team,r,ds){const kd=kind(k);if(kd=='txt')return null;const tds=ds.filter(d=>tgt(team,k,d));if(!tds.length)return null;const rr=r.filter(x=>tds.includes(x.date));
+if(kd=='yn')return Math.min(1,new Set(rr.filter(x=>/^y/i.test(x.d[k]||'')).map(x=>x.date)).size/tds.length);
+const T=tds.reduce((a,d)=>a+tgt(team,k,d),0),q=rr.reduce((a,x)=>a+(kd=='rate'?Math.min(10,+x.d[k]||0):(+x.d[k]||0)),0);return Math.min(1,q/T)}
 function pct(u,f){const[a,b]=RANGE[f];let ds=[];for(let i=b;i<=a;i++){const d=day(i);ds.push(d)}
 const N=ds.length||1,O=adj.filter(x=>x.uid==u.id&&ds.includes(x.date)),r=reps.filter(x=>x.uid==u.id&&ds.includes(x.date)&&!O.some(o=>o.date==x.date&&o.override!=null));
-const ms=Object.keys(FIELDS[u.pos]||{}).map(k=>metricScore(k,u.pos,r,N)).filter(x=>x!=null);
+const ms=Object.keys(FIELDS[u.pos]||{}).map(k=>metricScore(k,u.pos,r,ds)).filter(x=>x!=null);
 let v=ms.length?ms.reduce((t,x)=>t+x,0)/ms.length*100:0;
 /* admin override / bonus */
-O.forEach(x=>v+=((x.override??0)+(x.bonus||0))/N);
+O.forEach(x=>v+=((x.override??0)+(x.bonus||0)+(+x.pts||0))/N);
 return Math.round(Math.max(0,Math.min(100,v)))}
 
 const okUrl=x=>/^https?:\/\//i.test(x||'');
 const covSt=u=>okUrl(u.cover)?` style="background:url('${esc(encodeURI(u.cover).replace(/'/g,'%27'))}') center/cover no-repeat"`:'';
-const postImg=u=>okUrl(u.postImg)?`<img src="${esc(u.postImg)}" alt="" loading="lazy" style="width:100%;border-radius:20px;margin:6px 0 12px;display:block">`:'';
+const postImg=u=>'';
 const hue=u=>[...u.id].reduce((a,c)=>a+c.charCodeAt(0),0)%360;
 const img=u=>`<img class="av" src="${esc(u.photo||'https://i.postimg.cc/pTLzrXL8/39096.png')}" alt="">`;
-let CID=0;function chart(u){const h=u.pos=='page'?80:80+hue(u)%80,id='c'+(++CID),v=[...Array(30)].map((_,i)=>pct1(u,day(29-i))),avg=v.map((_,i)=>{const a=v.slice(Math.max(0,i-6),i+1);return a.reduce((x,y)=>x+y,0)/a.length});
-const X=i=>26+i*9.3,Y=p=>112-p*.86,path=a=>a.map((p,i)=>i?`C${X(i-.5)},${Y(a[i-1])} ${X(i-.5)},${Y(p)} ${X(i)},${Y(p)}`:`M${X(0)},${Y(p)}`).join(''),lx=X(29),ly=Y(v[29]);
-return `<svg class="tr" viewBox="0 0 310 132"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${h},75%,48%)" stop-opacity=".55"/><stop offset="1" stop-color="hsl(${h},75%,48%)" stop-opacity="0"/></linearGradient><linearGradient id="${id}l" gradientUnits="userSpaceOnUse" x1="26" x2="296" y1="0" y2="0"><stop stop-color="#15803d"/><stop offset="1" stop-color="hsl(${h},80%,45%)"/></linearGradient></defs>
+let CID=0;const CH={};function chart(u){const h=u.pos=='page'?80:80+hue(u)%80,id='c'+(++CID),v=[...Array(30)].map((_,i)=>pct1(u,day(29-i))),avg=v.map((_,i)=>{const a=v.slice(Math.max(0,i-6),i+1);return a.reduce((x,y)=>x+y,0)/a.length});
+const X=i=>26+i*9.3,Y=p=>112-p*.86,path=a=>a.map((p,i)=>i?`C${X(i-.5)},${Y(a[i-1])} ${X(i-.5)},${Y(p)} ${X(i)},${Y(p)}`:`M${X(0)},${Y(p)}`).join(''),lx=X(29),ly=Y(v[29]);CH[id]={v,u:u.id};
+return `<svg class="tr" viewBox="0 0 310 132" onclick="chartTap(event,'${id}')"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${h},75%,48%)" stop-opacity=".55"/><stop offset="1" stop-color="hsl(${h},75%,48%)" stop-opacity="0"/></linearGradient><linearGradient id="${id}l" gradientUnits="userSpaceOnUse" x1="26" x2="296" y1="0" y2="0"><stop stop-color="#15803d"/><stop offset="1" stop-color="hsl(${h},80%,45%)"/></linearGradient></defs>
 ${[0,25,50,75,100].map(p=>`<path d="M26,${Y(p)}H300" stroke="#8a97a8" stroke-opacity=".22"/><text x="0" y="${Y(p)+3}">${p}%</text>`).join('')}
 <path class="ar" d="${path(v)}L${lx},112L26,112Z" fill="url(#${id})"/><path class="ln" pathLength="1" d="${path(avg)}" fill="none" stroke="#14b8a6" stroke-width="2" opacity=".6"/><path class="ln glow" pathLength="1" d="${path(v)}" fill="none" stroke="url(#${id}l)" stroke-width="3.5" stroke-linecap="round"/>
 <g class="tip"><circle cx="${lx}" cy="${ly}" r="5" fill="#fff" stroke="hsl(${h},80%,40%)" stroke-width="3"/><rect x="${lx-30}" y="${ly-27}" width="36" height="17" rx="6" fill="#fff"/><text x="${lx-12}" y="${ly-15}" text-anchor="middle" style="fill:#14200a;font-weight:700">${v[29]}%</text></g>${[29,22,15,8,0].map(n=>`<text x="${X(29-n)-8}" y="128">${new Date(day(n)).getUTCDate()}/${new Date(day(n)).getUTCMonth()+1}</text>`).join('')}</svg>`}
 function pct1(u,d){const n=Math.round((new Date(day())-new Date(d))/864e5);RANGE._=[n,n];return pct(u,'_')}
 const chips=(cur,fn)=>`<div class="tabs">${['today','yesterday','7 days','30 days'].map(f=>`<button class="${f==cur?'on':''}" onclick="${fn}('${f}')">${f[0].toUpperCase()+f.slice(1)}</button>`).join('')}</div>`;
-const card=(u,i,f)=>`<div class="card" onclick="open_('${u.id}')"><div class="row">${img(u)}<div><b>${esc(u.name)}</b><br><small>#${i+1} ${TEAMS[u.pos]}</small></div><b style="flex:none;font-size:24px">${pct(u,f)}%</b></div>${chart(u)}<small>Last 30 days</small></div>`;
+const CROWN='<svg class="cw" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>';
+const card=(u,i,f)=>`<div class="card rkc"><div class="row"><div class="rk r${i<3?i+1:0}">${i<3?CROWN:''}<b>${i+1}</b></div><div class="who" onclick="open_('${u.id}')">${img(u)}<div><b>${esc(u.name)}</b><br><small>${TEAMS[u.pos]}</small></div></div><b class="rp2">${pct(u,f)}%</b></div>${chart(u)}<small>Tap the line to see a day · last 30 days</small></div>`;
 const rank=()=>[...users].sort((a,b)=>pct(b,filter)-pct(a,filter));
 let tab='home';
-function home(f){if(f)filter=f;tab='home';const p=pct(me,'today');$('main').innerHTML=`<p style="margin-top:10px"><small>${new Date().toDateString()}</small></p><h1>Let’s Build<br><em>Momentum</em> Today</h1>
+function home(f){const sl=$('tps')?$('tps').scrollLeft:0;if(f)filter=f;tab='home';const p=pct(me,'today');$('main').innerHTML=`<p style="margin-top:10px"><small>${new Date().toDateString()}</small></p><h1>Let’s Build<br><em>Momentum</em> Today</h1>${ownersList()}
 <div class="hero"><h3 style="margin:0">Your daily report</h3><p style="margin:4px 0 10px">${tasks.filter(t=>t.team==me.pos||t.team=='all').length} tasks assigned to you</p><button onclick="go(2)">Submit report</button></div>
-<div class="card" onclick="open_(me.id)"><div class="row"><b>Today’s progress</b><b style="text-align:right;font-size:18px">${p}%</b></div><div class="bar"><i style="width:${p}%"></i></div></div><h3>Team ranking</h3>${chips(filter,'home')}${rank().map((u,i)=>card(u,i,filter)).join('')}`}
+<div class="card" onclick="open_(me.id)"><div class="row"><b>Today’s progress</b><b style="text-align:right;font-size:18px">${p}%</b></div><div class="bar"><i style="width:${p}%"></i></div></div>${topStrip()}<h3>Team ranking</h3>${chips(filter,'home')}${rank().map((u,i)=>card(u,i,filter)).join('')}`;if($('tps'))$('tps').scrollLeft=sl}
+const ARU='<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',ARD='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>';
+function topStrip(){if(!users.length)return '';
+const L=users.map(u=>({u,p:pct(u,'30 days'),t:pct(u,'today'),y:pct1(u,day(1)),on:reps.some(x=>x.uid==u.id&&x.date==day())})).sort((a,b)=>b.p-a.p);
+return `<div class="tph"><h3>Top performers</h3><small>Last 30 days</small></div><div class="tps" id="tps">${L.map(({u,p,t,y,on})=>{const up=t>=y&&t>0;return `<div class="tp" onclick="open_('${u.id}')"><div class="tpv ${up?'up':'dn'}"><b>${p}%</b>${up?ARU:ARD}</div><div class="tpa">${img(u)}<span class="dot${on?' on':''}"></span></div><span class="tpn">${esc((u.name||'').split(' ')[0])}</span></div>`}).join('')}</div>`}
+let dr=null,dmv=0;
+addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.tps');if(t&&e.pointerType=='mouse')dr={t,x:e.clientX,s:t.scrollLeft}});
+addEventListener('pointermove',e=>{if(!dr)return;const d=e.clientX-dr.x;if(Math.abs(d)>5)dmv=1;dr.t.scrollLeft=dr.s-d});
+addEventListener('pointerup',()=>{dr=null});
+addEventListener('click',e=>{if(dmv){dmv=0;e.stopPropagation();e.preventDefault();return}if(!e.target.closest('svg.tr'))document.querySelectorAll('.bub,.mk').forEach(x=>x.remove())},true);
+function chartTap(e,id){e.stopPropagation();document.querySelectorAll('.bub,.mk').forEach(x=>x.remove());const svg=e.currentTarget,r=svg.getBoundingClientRect(),c=CH[id];if(!c)return;const v=c.v;
+let i=Math.round(((e.clientX-r.left)/r.width*310-26)/9.3);i=Math.max(0,Math.min(29,i));
+const X=26+i*9.3,Y=112-v[i]*.86,px=r.left+X/310*r.width,py=r.top+Y/132*r.height,d=day(29-i),n=reps.filter(x=>x.uid==c.u&&x.date==d).length,df=i?v[i]-v[i-1]:null;
+svg.insertAdjacentHTML('beforeend',`<g class="mk"><line x1="${X}" x2="${X}" y1="6" y2="112" stroke="#c6f24a" stroke-opacity=".4" stroke-dasharray="3 3"/><circle cx="${X}" cy="${Y}" r="5" fill="#fff" stroke="#c6f24a" stroke-width="3"/></g>`);
+const card=svg.closest('.card'),cr=card.getBoundingClientRect(),L=Math.max(70,Math.min(cr.width-70,px-cr.left));
+card.insertAdjacentHTML('beforeend',`<div class="bub" style="left:${L}px;top:${py-cr.top-12}px;--ax:${px-cr.left-L}px"><b>${fmtD(d)}</b><span>${v[i]}%${df==null?'':` <em class="${df>=0?'u':'d'}">${df>=0?'▲':'▼'} ${Math.abs(df)}%</em>`}</span><b>${n} report${n==1?'':'s'}</b></div>`)}
+const DEFAV='https://i.postimg.cc/pTLzrXL8/39096.png',OROLE={ceo:'CEO',frontman:'Frontman',director:'Director',manager:'Manager',vice:'Vice manager'};
+function ownersList(){const L=Object.keys(OROLE).map((k,i)=>({k,i,...(OW[k]||{})})).filter(o=>o.name).map(o=>({...o,p:Math.max(0,Math.min(100,Math.round(+o.pct||0)))})).sort((a,b)=>b.p-a.p||a.i-b.i);if(!L.length)return'';
+return `<div class="ows">${L.map((o,n)=>`<div class="ow"><div class="rk r${n<3?n+1:0}">${n<3?CROWN:''}<b>${n+1}</b></div><img class="av" src="${esc(okUrl(o.photo)?o.photo:DEFAV)}" alt=""><div class="owt"><b>${esc(o.name)}</b><span>${esc(o.duty||OROLE[o.k])}</span></div><div class="owp">${o.p}%</div></div>`).join('')}</div>`}
 let subs=[],ready;
 function load(){return ready||(ready=new Promise((ok,no)=>{const got=new Set;const watch=(n,q,set)=>subs.push(q.onSnapshot(s=>{set(s.docs.map(d=>({id:d.id,...d.data()})));me=users.find(u=>u.id==A.currentUser?.uid);got.add(n);if(got.size==4){ok();if(me&&tab=='home'&&!$('app').hidden){const y=scrollY;home();scrollTo(0,y)}}},no));
-watch(1,D.collection('users'),x=>users=x);watch(2,D.collection('reports').where('date','>=',day(29)),x=>reps=x);watch(3,D.collection('adjust').where('date','>=',day(29)),x=>{const c=x.find(d=>d.id=='__targets__');TG=c&&c.t||{};adj=x.filter(d=>d.id!='__targets__')});watch(4,D.collection('tasks'),x=>tasks=x)}))}
+watch(1,D.collection('users'),x=>users=x);watch(2,D.collection('reports').where('date','>=',day(29)),x=>reps=x);watch(3,D.collection('adjust').where('date','>=',day(29)),x=>{const c=x.find(d=>d.id=='cfg_targets');TG=c&&c.t||{};const ow=x.find(d=>d.id=='cfg_owners');OW=ow&&ow.owners||{};adj=x.filter(d=>!/^cfg_/.test(d.id))});watch(4,D.collection('tasks'),x=>tasks=x)}))}
 
 /* sheet and side */
 const sheet=$('sheet');let sy,dy;
@@ -654,22 +702,25 @@ const rsel=(f,fn)=>`<select class="ds" onchange="${fn}">${['today','yesterday','
 const fmtD=d=>new Date(d+'T00:00:00').toLocaleDateString('en',{weekday:'short',day:'numeric',month:'short'});
 const mico=(k,i)=>`<div class="mi" style="--c:${COL[i%COL.length]}">${ic(FICON[k]||'ana')}</div>`;
 const brow=(t,k,val,sub,sc,i)=>{const p=Math.round(sc*100);return `<div class="mr">${mico(k,i)}<div class="mb"><div class="mt"><span>${esc(FIELDS[t][k]||k)}</span><b>${esc(val)}<small>${sub}</small></b></div><div class="mbar"><i style="width:${p}%;--c:${COL[i%COL.length]}"></i></div></div><span class="mp">${p}%</span></div>`};
-function mrow(t,k,v,i){const kd=kind(k),lab=esc(FIELDS[t][k]||k),tg=tgt(t,k);
+function mrow(t,k,v,i,d){const kd=kind(k),lab=esc(FIELDS[t][k]||k),tg=tgt(t,k,d);
 if(kd=='yn'&&/^[yn]/i.test(v)){const y=/^y/i.test(v);return `<div class="mr">${mico(k,i)}<div class="mb"><div class="mt"><span>${lab}</span></div></div><span class="yn ${y?'y':'n'}">${y?'Yes':'No'}</span></div>`}
 if(kd=='txt'||kd=='yn')return `<div class="mr tx">${mico(k,i)}<div class="mb"><div class="mt"><span>${lab}</span></div><p class="mv">${esc(v)}</p></div></div>`;
 if(tg)return brow(t,k,v,' / '+tg,Math.min(1,(+v||0)/tg),i);
 return `<div class="mr">${mico(k,i)}<div class="mb"><div class="mt"><span>${lab}</span><b>${esc(v)}</b></div></div></div>`}
 function dayCard(u,x){const t=u.pos,F=FIELDS[t],tm=new Date(x.at).toLocaleTimeString('en',{hour:'numeric',minute:'2-digit'});
-const rows=Object.keys(F).map((k,i)=>x.d[k]==null||x.d[k]===''?'':mrow(t,k,x.d[k],i)).join('');
+const rows=Object.keys(F).map((k,i)=>x.d[k]==null||x.d[k]===''?'':mrow(t,k,x.d[k],i,x.date)).join('');
 const ls=(x.links||[]).length?`<div class="mr tx"><div class="mi" style="--c:#5fc8ff">${ic('globe')}</div><div class="mb"><div class="mt"><span>Links</span></div><p class="mv">${x.links.map(link).join('')}</p></div></div>`:'';
 return `<div class="rc"><div class="rh"><span class="hi">${ic('ana')}</span><div class="rt"><b>${fmtD(x.date)}</b><small>Submitted ${tm}</small></div><span class="dp">${pct1(u,x.date)}%</span></div>${rows}${ls}</div>`}
-function summary(u,f,fn){const[a,b]=RANGE[f],N=a-b+1,t=u.pos,F=FIELDS[t],r=reps.filter(x=>x.uid==u.id&&x.date>=day(a)&&x.date<=day(b)),ov=pct(u,f);
-const rows=Object.keys(F).filter(k=>tgt(t,k)&&kind(k)!='txt').map((k,i)=>{const kd=kind(k),tg=tgt(t,k),sc=metricScore(k,t,r,N)||0;let val,sub;
-if(kd=='yn'){val=r.filter(x=>/^y/i.test(x.d[k]||'')).length;sub=' / '+N+' day'+(N>1?'s':'')}
-else if(kd=='rate'){val=(r.reduce((q,x)=>q+Math.min(10,+x.d[k]||0),0)/N).toFixed(1);sub=' avg / '+tg}
-else{val=Math.round(r.reduce((q,x)=>q+(+x.d[k]||0),0)*10)/10;sub=' / '+Math.round(tg*N*10)/10}
+function summary(u,f,fn){const[a,b]=RANGE[f],t=u.pos,F=FIELDS[t],ds=[];for(let i=b;i<=a;i++)ds.push(day(i));
+const r=reps.filter(x=>x.uid==u.id&&x.date>=day(a)&&x.date<=day(b)),ov=pct(u,f);
+const rows=Object.keys(F).filter(k=>kind(k)!='txt'&&ds.some(d=>tgt(t,k,d))).map((k,i)=>{const kd=kind(k),tds=ds.filter(d=>tgt(t,k,d)),rr=r.filter(x=>tds.includes(x.date)),sc=metricScore(k,t,r,ds)||0,T=tds.reduce((q,d)=>q+tgt(t,k,d),0);let val,sub;
+if(kd=='yn'){val=new Set(rr.filter(x=>/^y/i.test(x.d[k]||'')).map(x=>x.date)).size;sub=' / '+tds.length+' day'+(tds.length>1?'s':'')}
+else if(kd=='rate'){val=(rr.reduce((q,x)=>q+Math.min(10,+x.d[k]||0),0)/tds.length).toFixed(1);sub=' avg / '+Math.round(T/tds.length*10)/10}
+else{val=Math.round(rr.reduce((q,x)=>q+(+x.d[k]||0),0)*10)/10;sub=' / '+Math.round(T*10)/10}
 return brow(t,k,val,sub,sc,i)}).join('');
-return `<div class="rc"><div class="rh"><span class="hi">${ic('ana')}</span><div class="rt"><b>Report summary</b><small>${RLAB[f]} · ${r.length} report${r.length==1?'':'s'}</small></div>${rsel(f,fn)}</div><div class="ov"><span>Overall performance</span><b>${ov}%</b></div><div class="mbar big"><i style="width:${ov}%;--c:#c6f24a"></i></div>${rows||'<p class="mv" style="padding:10px 0;color:var(--mu)">No daily targets set for this team yet.</p>'}</div>`}
+const ad=adj.filter(x=>x.uid==u.id&&x.date>=day(a)&&x.date<=day(b)&&(+x.pts||x.reason)).sort((p,q)=>q.date<p.date?-1:1);
+const adh=ad.map(x=>{const n=+x.pts||0,c=n>=0?'#4ade80':'#ff7b7b';return `<div class="mr tx"><div class="mi" style="--c:${c}">${ic(n>=0?'up':'down')}</div><div class="mb"><div class="mt"><span>Admin adjustment · ${fmtD(x.date)}</span><b style="color:${c}">${n>0?'+':''}${n}%</b></div><p class="mv">${esc(x.reason||'')}</p></div></div>`}).join('');
+return `<div class="rc"><div class="rh"><span class="hi">${ic('ana')}</span><div class="rt"><b>Report summary</b><small>${RLAB[f]} · ${r.length} report${r.length==1?'':'s'}</small></div>${rsel(f,fn)}</div><div class="ov"><span>Overall performance</span><b>${ov}%</b></div><div class="mbar big"><i style="width:${ov}%;--c:#c6f24a"></i></div>${rows||'<p class="mv" style="padding:10px 0;color:var(--mu)">No daily targets set for this team yet.</p>'}${adh}</div>`}
 function reportView(u,f,fn){const[a,b]=RANGE[f],r=reps.filter(x=>x.uid==u.id&&x.date>=day(a)&&x.date<=day(b)).sort((p,q)=>q.at-p.at);
 return summary(u,f,fn)+(r.map(x=>dayCard(u,x)).join('')||'<div class="rc"><p class="mv" style="color:var(--mu);padding-bottom:10px">No reports for this period.</p></div>')}
 let hf='30 days';const histHTML=()=>'<h2>My history</h2>'+reportView(me,hf,'histSel(this.value)');
