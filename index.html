@@ -585,6 +585,38 @@ header{background:#000}
 .tpa{position:relative}.tps .av{width:80px!important;height:80px!important;border-radius:50%;object-fit:cover;display:block;-webkit-user-drag:none;user-select:none}
 .dot{position:absolute;right:1px;bottom:1px;width:22px;height:22px;border-radius:50%;background:#555;border:4px solid #000}.dot.on{background:#34c759}
 .tpn{font-family:'Caveat',cursive;font-size:20px;line-height:1;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}
+/* mood creature */
+@property --h{syntax:'<number>';inherits:true;initial-value:0}
+@property --tilt{syntax:'<number>';inherits:true;initial-value:0}
+@property --cov{syntax:'<number>';inherits:true;initial-value:-12}
+.mrow{display:flex;justify-content:space-between;align-items:flex-end;height:50px;margin:-2px 0 -3px;pointer-events:none}
+.mcap{font-size:11px;opacity:.7;padding-bottom:6px}
+.mwk{animation:mwalk 7s ease-in-out infinite;transform-origin:50% 100%}
+.mood{width:52px;height:52px;overflow:visible;display:block}
+.mood.first{animation:msweep 1.5s cubic-bezier(.3,.7,.2,1)}
+@keyframes msweep{from{--h:0;--tilt:24;--cov:.6}}
+@keyframes mwalk{0%,100%{transform:translateX(0) rotate(0)}22%{transform:translateX(-12px) rotate(-5deg)}44%{transform:translateX(-5px) rotate(3deg)}70%{transform:translateX(-16px) rotate(-3deg)}}
+.mood .mb{transform-box:fill-box;transform-origin:50% 100%;animation:mbob 2.4s ease-in-out infinite}
+@keyframes mbob{0%,100%{transform:scale(1,1)}35%{transform:scale(1.05,.93) translateY(1px)}60%{transform:scale(.97,1.05) translateY(-3px)}}
+.mood.ang .mb{animation:mshk .16s linear infinite}
+@keyframes mshk{0%{transform:translate(-.9px,0) scale(1.02,.98)}50%{transform:translate(.9px,-.6px) scale(.99,1.01)}100%{transform:translate(-.9px,0) scale(1.02,.98)}}
+.mood .ey{transform-box:fill-box;transform-origin:50% 50%;animation:mblink 4.3s infinite}
+.mood .ey+.ey,.mood g:nth-of-type(3) .ey{animation-delay:0s}
+@keyframes mblink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+.mood .pu{animation:mlook 5.5s ease-in-out infinite}
+@keyframes mlook{0%,15%{transform:translate(0,0)}30%,48%{transform:translate(-2.2px,.6px)}62%,80%{transform:translate(2.4px,-.4px)}100%{transform:translate(0,0)}}
+.mood .lid{fill:hsl(var(--h),85%,40%);transform:translateY(calc(var(--cov)*1px)) rotate(calc(var(--tilt)*var(--sg,1)*1deg))}
+/* pull to refresh hand */
+#ptr{position:fixed;left:0;right:0;top:0;height:0;z-index:2;pointer-events:none;display:none}
+#ptr .arm{position:absolute;left:50%;top:-70px;width:44px;margin-left:-22px;height:0;border-radius:0 0 22px 22px;background:linear-gradient(90deg,#e8968e,#f8c2bb 45%,#e8968e);filter:drop-shadow(0 8px 10px rgba(0,0,0,.3));transform-origin:50% 0}
+#ptr .arm i{position:absolute;bottom:-9px;width:17px;height:22px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#ffd6d0,#ee9f97 75%);transition:transform .18s}
+#ptr .arm i:nth-child(1){left:-2px}#ptr .arm i:nth-child(2){left:13.5px;bottom:-12px}#ptr .arm i:nth-child(3){right:-2px}
+#ptr.pinch .arm i:nth-child(1){transform:translateX(7px) rotate(12deg)}#ptr.pinch .arm i:nth-child(3){transform:translateX(-7px) rotate(-12deg)}#ptr.pinch .arm i:nth-child(2){transform:scaleY(.85)}
+#ptr.rel .arm{transition:height .62s cubic-bezier(.34,1.45,.5,1)}
+.wr{position:absolute;left:0;top:0;width:100%;height:110px;pointer-events:none;z-index:3;transform-origin:50% 0;animation:wrk .9s ease-out forwards}
+@keyframes wrk{0%{opacity:0;transform:scaleY(.4)}20%{opacity:1;transform:none}100%{opacity:0;transform:scaleY(1.15)}}
+#app.pull{will-change:transform}#app.relx{transition:transform .62s cubic-bezier(.34,1.45,.5,1)}
+html,body{overscroll-behavior-y:contain}
 /* owners list */
 .ows{margin:4px 0 10px}
 .ow{display:flex;align-items:center;gap:10px;padding:7px 0}
@@ -597,7 +629,7 @@ header{background:#000}
 .owp{font-family:inherit;font-size:13px;font-weight:700;color:#c6f24a;align-self:center;flex:none}
 </style>
 </head><body>
-<span class="orb o1 bgo"></span><span class="orb o2 bgo"></span><div id="auth" hidden></div>
+<svg width="0" height="0" style="position:absolute"><clipPath id="eyc"><circle r="11.2" cx="0" cy="0"/></clipPath><filter id="fur" x="-25%" y="-25%" width="150%" height="150%"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="12" xChannelSelector="R" yChannelSelector="G"/></filter></svg><div id="ptr"><div class="arm"><i></i><i></i><i></i></div></div><span class="orb o1 bgo"></span><span class="orb o2 bgo"></span><div id="auth" hidden></div>
 <div class="w" id="app" hidden>
 <header><img class="logo" src="https://i.postimg.cc/pTLzrXL8/39096.png" alt="">
 <div class="s"><input id="q" aria-label="Search admin"><span id="cube"></span><div id="sug"></div></div>
@@ -660,7 +692,11 @@ const rank=()=>[...users].sort((a,b)=>pct(b,filter)-pct(a,filter));
 let tab='home';
 function home(f){const sl=$('tps')?$('tps').scrollLeft:0;if(f)filter=f;tab='home';const p=pct(me,'today');$('main').innerHTML=`<p style="margin-top:10px"><small>${new Date().toDateString()}</small></p><h1>Let’s Build<br><em>Momentum</em> Today</h1>
 <div class="hero"><h3 style="margin:0">Your daily report</h3><p style="margin:4px 0 10px">${tasks.filter(t=>t.team==me.pos||t.team=='all').length} tasks assigned to you</p><button onclick="go(2)">Submit report</button></div>${ownersList()}
-<div class="card" onclick="open_(me.id)"><div class="row"><b>Today’s progress</b><b style="text-align:right;font-size:18px">${p}%</b></div><div class="bar"><i style="width:${p}%"></i></div></div>${topStrip()}<h3>Team ranking</h3>${chips(filter,'home')}${rank().map((u,i)=>card(u,i,filter)).join('')}`;if($('tps'))$('tps').scrollLeft=sl}
+<div class="card" onclick="open_(me.id)"><div class="row"><b>Today’s progress</b><b style="text-align:right;font-size:18px">${p}%</b></div>${moodRow(p)}<div class="bar"><i style="width:${p}%"></i></div></div>${topStrip()}<h3>Team ranking</h3>${chips(filter,'home')}${rank().map((u,i)=>card(u,i,filter)).join('')}`;if($('tps'))$('tps').scrollLeft=sl}
+let MOODDONE=0;
+function moodRow(p){p=Math.max(0,Math.min(100,+p||0));const h=(p*.95).toFixed(1),tilt=(Math.max(0,(58-p)/58)*24).toFixed(1),cov=(-14+Math.max(0,Math.min(1,(62-p)/62))*14.6).toFixed(2),cap=p<35?'Not great':p<70?'Okay':'Amazing',first=!MOODDONE;MOODDONE=1;
+const eye=(x,sg)=>`<g transform="translate(${x} 57)" style="--sg:${sg}"><g class="ey" ><circle r="11" fill="#fff"/><circle class="pu" r="5.6" fill="#1d0f0b"/><circle class="pu" cx="1.9" cy="-2" r="1.7" fill="#fff"/></g><g clip-path="url(#eyc)"><rect class="lid" x="-20" y="-40" width="40" height="40"/></g></g>`;
+return `<div class="mrow"><small class="mcap">${cap}</small><div class="mwk"><svg class="mood${first?' first':''}${p<30?' ang':''}" viewBox="0 0 100 100" style="--h:${h};--tilt:${tilt};--cov:${cov}"><ellipse cx="50" cy="95" rx="30" ry="4" fill="rgba(0,0,0,.28)"/><g class="mb"><g filter="url(#fur)"><circle cx="50" cy="54" r="40" style="fill:hsl(var(--h),85%,34%)"/><circle cx="47" cy="50" r="33" style="fill:hsl(var(--h),88%,46%)"/><circle cx="50" cy="54" r="38" fill="none" stroke-width="5" stroke-dasharray="1.2 2.2" style="stroke:hsl(var(--h),90%,55%)"/><ellipse cx="40" cy="34" rx="20" ry="12" style="fill:hsl(var(--h),92%,64%)" opacity=".5"/></g>${eye(33,1)}${eye(67,-1)}</g></svg></div></div>`}
 const ARU='<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',ARD='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>';
 function topStrip(){if(!users.length)return '';
 const L=users.map(u=>({u,p:pct(u,'30 days'),t:pct(u,'today'),y:pct1(u,day(1)),on:reps.some(x=>x.uid==u.id&&x.date==day())})).sort((a,b)=>b.p-a.p);
@@ -754,9 +790,11 @@ g.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));g.removeAttribute
 const bg=cs.backgroundColor,tr=!bg||bg=='transparent'||/rgba\(.*,\s*0\)$/.test(bg);
 g.style.cssText+=`;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;box-sizing:border-box;overflow:hidden;z-index:4;pointer-events:none;background:${tr?getComputedStyle(document.body).backgroundColor:bg}`;
 document.body.appendChild(g);document.documentElement.style.overflowX='hidden';
+const dir=i>prev?1:-1,pb=M.style.background,pp=M.style.position,pz=M.style.zIndex;
+g.style.zIndex=dir>0?4:6;
+M.style.background=g.style.background;if(dir>0){M.style.position='relative';M.style.zIndex=5}
 renderNow(i);
-cubeAnim(g,M,i>prev?1:-1,r.width,'Y',650,1500);
-setTimeout(()=>{document.documentElement.style.overflowX='';g.remove()},720)}
+iosAnim(g,M,dir,r.width,520,()=>{M.style.background=pb;M.style.position=pp;M.style.zIndex=pz;document.documentElement.style.overflowX=''},true)}
 function renderNow(i){cp=i;mark(i);const M=$('main');tab=['home','','','','','me'][i];scrollTo(0,0);
 if(i==0)home();
 if(i==1)M.innerHTML=histHTML();
@@ -773,6 +811,33 @@ const EDIT={name:'Full name',bio:'Bio',brand:'Phone brand',model:'Phone model',r
 const edit=()=>show(Object.entries(EDIT).map(([k,l])=>`<small>${l}</small><input id="e_${k}" value="${esc(me[k])}">`).join('')+'<button onclick="save()">Save changes</button>');
 async function save(){const o={};for(const k in EDIT){o[k]=$('e_'+k).value.trim();if(!o[k])return alert('No field can be empty')}await D.collection('users').doc(me.id).update(o);go(5)}
 
+/* pull down: hand grabs the page and straightens it */
+(()=>{const app=$('app'),ptr=$('ptr'),arm=ptr.querySelector('.arm');let y0=0,x0=0,on=0,lock=0,d=0,busy=0;
+const ok=t=>!busy&&!$('app').hidden&&!ovl&&scrollY<=0&&!(t.closest&&t.closest('.tps,input,select,textarea,.bub,#cm,#pp,.side.on,svg.tr'));
+const set=(h,dx)=>{ptr.style.display='block';arm.style.height=(h+70+22)+'px';arm.style.transform=`rotate(${Math.max(-22,Math.min(22,(dx||0)*.14))}deg)`;app.style.transform=h?`translateY(${h}px)`:''};
+function start(x,y,t){if(!ok(t))return;y0=y;x0=x;on=1;lock=0;d=0}
+function move(x,y,e){if(!on)return;const dy=y-y0,dx=x-x0;if(!lock){if(Math.abs(dy)<6&&Math.abs(dx)<6)return;if(dy>0&&Math.abs(dy)>Math.abs(dx)*1.1&&scrollY<=0)lock=1;else{on=0;return}}
+if(e.cancelable)e.preventDefault();d=Math.max(0,150*(1-Math.exp(-dy/230)));ptr.classList.remove('rel','pinch');app.classList.remove('relx');app.classList.add('pull');set(d,dx)}
+function end(){if(!on)return;on=0;if(!lock)return;lock=0;busy=1;const was=d;
+const finish=()=>{ptr.classList.add('rel');app.classList.add('relx');arm.style.transform='rotate(0deg)';app.style.transform='';arm.style.height='92px';
+setTimeout(()=>{arm.style.transition='transform .4s cubic-bezier(.5,0,.8,.4),opacity .4s';arm.style.transform='translateY(-140px)';arm.style.opacity='0'},330);
+setTimeout(()=>{ptr.style.display='none';ptr.classList.remove('rel','pinch');arm.style.cssText='';app.classList.remove('relx','pull');app.style.transform='';busy=0},820)};
+if(was>40){ptr.classList.add('pinch');const w=document.createElementNS('http://www.w3.org/2000/svg','svg');w.setAttribute('class','wr');w.setAttribute('viewBox','0 0 400 110');w.setAttribute('preserveAspectRatio','none');
+let p='';for(let k=0;k<13;k++){const a=(k/12)*Math.PI*.86+Math.PI*.07,L=45+((k*37)%50),x=200+Math.cos(a)*L*2.2,yy=Math.sin(a)*L,cx=200+Math.cos(a)*L*1.1+((k%2)?9:-9),cy=Math.sin(a)*L*.5;p+=`<path d="M200 0Q${cx} ${cy} ${x} ${yy}" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="2.2" stroke-linecap="round"/><path d="M201.5 1.5Q${cx+1.5} ${cy+1.5} ${x+1.5} ${yy+1.5}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.1" stroke-linecap="round"/>`}
+w.innerHTML=p;app.appendChild(w);setTimeout(()=>w.remove(),950);setTimeout(finish,230)}else finish()}
+addEventListener('touchstart',e=>start(e.touches[0].clientX,e.touches[0].clientY,e.target),{passive:true});
+addEventListener('touchmove',e=>move(e.touches[0].clientX,e.touches[0].clientY,e),{passive:false});
+addEventListener('touchend',end);addEventListener('touchcancel',end);
+addEventListener('mousedown',e=>{if(e.button==0)start(e.clientX,e.clientY,e.target)});addEventListener('mousemove',e=>move(e.clientX,e.clientY,e));addEventListener('mouseup',end)})();
+/* iOS style push */
+function iosAnim(o,n,dir,W,ms,top,shadow){const e='cubic-bezier(.32,.72,0,1)',D='brightness(.72)',N='brightness(1)';
+const par=`translateX(${-W*.3}px)`,
+oK=dir>0?[{transform:'translateX(0)',filter:N},{transform:par,filter:D}]:[{transform:'translateX(0)'},{transform:`translateX(${W}px)`}],
+nK=dir>0?[{transform:`translateX(${W}px)`},{transform:'translateX(0)'}]:[{transform:par,filter:D},{transform:'translateX(0)',filter:N}];
+const t=dir>0?n:o;if(shadow)t.style.boxShadow='-10px 0 30px rgba(0,0,0,.35)';
+const clean=()=>{if(shadow)t.style.boxShadow='';if(top)top()};
+const a=o.animate(oK,{duration:ms,easing:e,fill:'forwards'});a.onfinish=a.oncancel=()=>{o.remove();clean()};
+n.animate(nK,{duration:ms,easing:e})}
 /* search */
 const hints=['Search an admin name','Search Page developer','Search Provider team','Search Web developer'];let hi=0;
 const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -805,7 +870,7 @@ if(same||RM()){old.replaceWith(nw);return}
 const r=old.getBoundingClientRect();if(!r.width){old.replaceWith(nw);return}
 old.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));old.inert=true;
 old.style.cssText+=`;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;margin:0;z-index:3;pointer-events:none;animation:none`;
-old.before(nw);cubeAnim(old,nw,dir,r.width,'Y',700,1400)};
+old.style.zIndex=dir>0?0:6;old.before(nw);iosAnim(old,nw,dir,innerWidth,520,null,false)};
 const login=()=>(AR=-1,wrap(`<h2>Welcome back</h2><p class="sub">Sign in to continue</p>${inp('email','Email','email')}${inp('pw','Password','password')}<button class="g" onclick="pw.type=pw.type=='password'?'text':'password'">Show password</button><button class="g" onclick="forgot()">Forgot password?</button><button onclick="doLogin(this)">Login</button><button class="g" onclick="st=0;data={};authPush(0);step()">Don't have an account? Sign up</button>`));
 const step0=()=>(AR=st,wrap(`<h2>Create your account</h2><div class="card"><b>Step ${st+1} of 6</b><div class="bar"><i style="width:${(st+1)*100/6}%"></i></div></div>${STEPS[st]()}<button onclick="next(this)">${st<5?'Next':'Sign up'}</button><button class="g" onclick="history.state&&history.state.a>=0?history.back():login()">Back</button>`));
 const doLogin=b=>{b.classList.add('load');A.signInWithEmailAndPassword($('email').value,$('pw').value).catch(e=>{b.classList.remove('load');alert(e.message)})};
