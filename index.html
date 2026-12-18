@@ -1140,4 +1140,15 @@ const ap=q.get('appbar');try{if(ap&&+ap>0)localStorage.mvbdAppbar=ap;const a=loc
 const det=()=>/;\s?wv\)/.test(navigator.userAgent)||(!matchMedia('(display-mode: standalone)').matches&&innerHeight>=screen.height*.95);
 h.classList.toggle('inapp',f=='1'?true:f=='0'?false:det());
 let t=0;addEventListener('scroll',()=>{if(t)return;t=1;requestAnimationFrame(()=>{t=0;h.classList.toggle('sc',scrollY>4)})},{passive:true})})();
-</script></body></html>
+</script><style>/* smooth page-change fix: History + Submission top items (title + first card) */
+/* the cards had their own CSS entrance animation AND the JS stagger animation at the same time -> two transforms fighting = shaking */
+main .calw,main .lqc,main .rc{animation:none!important}
+main>h2,main>.calw,main>.lqc,main>.card,main>.rc{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+header{transform:translateZ(0);-webkit-transform:translateZ(0)}
+#pgbg .bgl{will-change:opacity}
+</style>
+<script>
+/* one single smooth entrance animation per item (no blur, no double animation) */
+function stagger(els,dir,base){els.forEach((el,k)=>{if(!el.animate)return;el.getAnimations().forEach(a=>a.cancel());const a=el.animate([{opacity:0,transform:'translate3d(0,14px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:360,delay:Math.min(k*40,160),easing:'cubic-bezier(.22,.8,.2,1)',fill:'backwards'});a.onfinish=()=>{try{a.cancel()}catch(_){}}})}
+</script>
+</body></html>
