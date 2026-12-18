@@ -748,7 +748,7 @@ return `<div class="mrow"><small class="mcap">${cap}</small><div class="mwk"><sv
 const ARU='<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',ARD='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>';
 function topStrip(){if(!users.length)return '';
 const L=users.filter(u=>!isL(u)).map(u=>({u,p:pct(u,'30 days'),t:pct(u,'today'),y:pct1(u,day(1)),on:reps.some(x=>x.uid==u.id&&x.date==day()),m:!reps.some(x=>x.uid==u.id&&(x.date==day()||x.date==day(1)))&&(u.created||'')<=day(1)})).sort((a,b)=>b.p-a.p);
-return `<div class="tph"><h3>Top performers</h3><small>Last 30 days</small></div><div class="tps" id="tps">${L.map(({u,p,t,y,on,m},n)=>{const up=t>=y&&t>0;return `<div class="tp" onclick="open_('${u.id}')"><div class="tpx ${m?'no':'ok'}"><span class="ar">${up?ARU:ARD}</span><b data-to="${p}">0</b><em>%</em></div><div class="tpa">${n<3?`<span class="tn">${n+1}</span>`:''}${img(u)}</div><span class="tpn">${esc((u.name||'').split(' ')[0])}</span></div>`}).join('')}</div>`}
+return `<div class="tph"><h3>Top performers</h3><small>Last 30 days</small></div><div class="tps" id="tps">${L.map(({u,p,t,y,on,m},n)=>{const up=!m;return `<div class="tp" onclick="open_('${u.id}')"><div class="tpx ${m?'no':'ok'}"><span class="ar">${up?ARU:ARD}</span><b data-to="${p}">0</b><em>%</em></div><div class="tpa"><span class="tn ${n<3?'r'+n:'rx'}">${n+1}</span>${img(u)}</div><span class="tpn">${esc((u.name||'').split(' ')[0])}</span></div>`}).join('')}</div>`}
 let dr=null,dmv=0;
 addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.tps');if(t&&e.pointerType=='mouse')dr={t,x:e.clientX,s:t.scrollLeft}});
 addEventListener('pointermove',e=>{if(!dr)return;const d=e.clientX-dr.x;if(Math.abs(d)>5)dmv=1;dr.t.scrollLeft=dr.s-d});
@@ -1070,14 +1070,25 @@ main>.card[style]{width:100%;max-width:680px;justify-self:center}
 html{scroll-behavior:auto!important}
 .orb,.bgo{display:none!important}
 header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-/* ---- top performers: plain % (no border), 1-2-3 numbers, no crown ---- */
-.tpx,.tpx.no{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;overflow:visible!important;animation:none!important}
+/* ---- top performers: plain %, rank number for everyone, animated arrow ---- */
+.tpx,.tpx.no{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;overflow:visible!important;animation:none!important;gap:4px}
 .tpx:after{display:none!important}
-.tpx b,.tpx em{color:var(--tx)}
-.tpx.ok .ar{color:#4ade80}.tpx.no .ar{color:#f87171}
-.tpx .ar svg{animation:none!important}
+.tpx b,.tpx em{background:linear-gradient(90deg,var(--c1),var(--c2),var(--c1));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:tpg 2.6s linear infinite;opacity:1!important;font-weight:800}
+.tpx.ok{--c1:#22c55e;--c2:#d9f99d}.tpx.no{--c1:#ef4444;--c2:#fdba74}
+.tpx .ar{display:grid;place-items:center}
+.tpx .ar svg{width:18px!important;height:18px!important;stroke-width:3.6!important}
+.tpx.ok .ar{color:#4ade80;filter:drop-shadow(0 0 6px rgba(74,222,128,.9))}
+.tpx.no .ar{color:#f87171;filter:drop-shadow(0 0 6px rgba(248,113,113,.9))}
+.tpx.ok .ar svg{animation:tpU 1.25s ease-in-out infinite!important}
+.tpx.no .ar svg{animation:tpD 1.25s ease-in-out infinite!important}
+@keyframes tpU{0%,100%{transform:translateY(3px);opacity:.75}50%{transform:translateY(-3px);opacity:1}}
+@keyframes tpD{0%,100%{transform:translateY(-3px);opacity:.75}50%{transform:translateY(3px);opacity:1}}
+@keyframes tpg{to{background-position:-200% 0}}
 .tcr{display:none!important}
-.tpa .tn{position:absolute;right:-13px;bottom:-8px;z-index:3;font:800 50px/1 Inter,sans-serif;color:rgba(18,18,20,.6);-webkit-text-stroke:1.5px rgba(255,255,255,.6);pointer-events:none}
+.tpa .tn{position:absolute;right:-12px;bottom:-8px;z-index:3;font:800 44px/1 Inter,sans-serif;color:rgba(18,18,20,.65);-webkit-text-stroke:1.5px rgba(255,255,255,.55);pointer-events:none}
+.tpa .tn.r0{font-size:52px;-webkit-text-stroke-color:#f5c542;text-shadow:0 0 14px rgba(245,197,66,.55)}
+.tpa .tn.r1{font-size:50px;-webkit-text-stroke-color:#dfe5ee;text-shadow:0 0 12px rgba(223,229,238,.4)}
+.tpa .tn.r2{font-size:48px;-webkit-text-stroke-color:#e29a5f;text-shadow:0 0 12px rgba(226,154,95,.45)}
 .tps{padding-top:6px!important}
 /* ---- report progress line: Windows 11 style flowing liquid ---- */
 .lqc{padding:16px 16px 14px;border-radius:20px}
