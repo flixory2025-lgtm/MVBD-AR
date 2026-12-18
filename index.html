@@ -747,8 +747,8 @@ const eye=(x,sg)=>`<g transform="translate(${x} 57)" style="--sg:${sg}"><g class
 return `<div class="mrow"><small class="mcap">${cap}</small><div class="mwk"><svg class="mood${first?' first':''}${p<30?' ang':''}" viewBox="0 0 100 100" style="--h:${h};--tilt:${tilt};--cov:${cov}"><ellipse cx="50" cy="95" rx="30" ry="4" fill="rgba(0,0,0,.28)"/><g class="mb"><g filter="url(#fur)"><circle cx="50" cy="54" r="40" style="fill:hsl(var(--h),85%,34%)"/><circle cx="47" cy="50" r="33" style="fill:hsl(var(--h),88%,46%)"/><circle cx="50" cy="54" r="38" fill="none" stroke-width="5" stroke-dasharray="1.2 2.2" style="stroke:hsl(var(--h),90%,55%)"/><ellipse cx="40" cy="34" rx="20" ry="12" style="fill:hsl(var(--h),92%,64%)" opacity=".5"/></g>${eye(33,1)}${eye(67,-1)}</g></svg></div></div>`}
 const ARU='<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',ARD='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>';
 function topStrip(){if(!users.length)return '';
-const L=users.filter(u=>!isL(u)).map(u=>({u,p:pct(u,'30 days'),t:pct(u,'today'),y:pct1(u,day(1)),on:reps.some(x=>x.uid==u.id&&x.date==day())})).sort((a,b)=>b.p-a.p);
-return `<div class="tph"><h3>Top performers</h3><small>Last 30 days</small></div><div class="tps" id="tps">${L.map(({u,p,t,y,on},n)=>{const up=t>=y&&t>0;return `<div class="tp" onclick="open_('${u.id}')"><div class="tpx ${on?'ok':'no'}"><span class="ar">${up?ARU:ARD}</span><b data-to="${p}">0</b><em>%</em></div><div class="tpa">${n<3?`<span class="tcr c${n}"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg><b>${n+1}</b></span>`:''}${img(u)}</div><span class="tpn">${esc((u.name||'').split(' ')[0])}</span></div>`}).join('')}</div>`}
+const L=users.filter(u=>!isL(u)).map(u=>({u,p:pct(u,'30 days'),t:pct(u,'today'),y:pct1(u,day(1)),on:reps.some(x=>x.uid==u.id&&x.date==day()),m:!reps.some(x=>x.uid==u.id&&(x.date==day()||x.date==day(1)))&&(u.created||'')<=day(1)})).sort((a,b)=>b.p-a.p);
+return `<div class="tph"><h3>Top performers</h3><small>Last 30 days</small></div><div class="tps" id="tps">${L.map(({u,p,t,y,on,m},n)=>{const up=t>=y&&t>0;return `<div class="tp" onclick="open_('${u.id}')"><div class="tpx ${m?'no':'ok'}"><span class="ar">${up?ARU:ARD}</span><b data-to="${p}">0</b><em>%</em></div><div class="tpa">${n<3?`<span class="tn">${n+1}</span>`:''}${img(u)}</div><span class="tpn">${esc((u.name||'').split(' ')[0])}</span></div>`}).join('')}</div>`}
 let dr=null,dmv=0;
 addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.tps');if(t&&e.pointerType=='mouse')dr={t,x:e.clientX,s:t.scrollLeft}});
 addEventListener('pointermove',e=>{if(!dr)return;const d=e.clientX-dr.x;if(Math.abs(d)>5)dmv=1;dr.t.scrollLeft=dr.s-d});
@@ -1065,4 +1065,45 @@ main>.card[style]{width:100%;max-width:680px;justify-self:center}
 </style><style>#pgbg{position:fixed;inset:0;z-index:-2;pointer-events:none;--dim:.6}
 #pgbg .bgl{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transform:scale(1.04);transition:opacity 1.1s ease,transform 6s ease-out}#pgbg .bgl.on{opacity:1;transform:none}
 #pgbg .bgd{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .7s}#pgbg.has .bgd{opacity:var(--dim)}
-@media(min-width:900px){main{background:transparent!important}header{background:color-mix(in srgb,var(--bg) 55%,transparent)!important;backdrop-filter:blur(12px)}}</style></body></html>
+@media(min-width:900px){main{background:transparent!important}header{background:color-mix(in srgb,var(--bg) 55%,transparent)!important;backdrop-filter:blur(12px)}}</style><style>/* page bg fix: let #pgbg show through body/header */html{background:#000!important}body{background:transparent!important}#pgbg.has~.w header,#pgbg.has~#app header{background:rgba(0,0,0,.55)!important}</style><style>
+/* ---- speed: no smooth-scroll lag, no heavy decorations ---- */
+html{scroll-behavior:auto!important}
+.orb,.bgo{display:none!important}
+header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* ---- compact bottom navigation (phones) ---- */
+@media(max-width:899px){
+#nav.bot{left:0!important;right:0!important;bottom:0!important;width:auto!important;border:0!important;border-top:1px solid rgba(255,255,255,.07)!important;border-radius:14px 14px 0 0!important;padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))!important;gap:0!important;background:#111113!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;justify-content:space-around}
+#nav.bot .nv,#nav.bot .nv.on{flex:1!important;min-height:42px!important;border-radius:10px!important;padding:3px 2px!important;gap:1px!important;box-shadow:none!important;background:none!important;overflow:visible!important;transition:color .15s!important;color:var(--mu)}
+#nav.bot .nv .nt{display:block!important;font-size:10px!important;line-height:1.15}
+#nav.bot .nv .ni svg,#nav.bot .nv svg.ic{width:20px;height:20px;transform:none!important;filter:none!important}
+#nav.bot .nv.on,#nav.bot .nv.on .nt{color:var(--g)!important}#nav.bot .nv.on .nt{font-weight:600}
+#nav.bot .nv .ni,#nav.bot .nv.on .ni{display:grid!important;place-items:center;width:auto!important;height:auto!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;animation:none!important;transform:none!important;transition:none!important}#nav.bot .nv:after{display:none!important}#nav.bot .nv:active{transform:scale(.94)}
+#main{padding-bottom:84px}
+}
+/* ---- top performers: plain % (no border), 1-2-3 numbers, no crown ---- */
+.tpx,.tpx.no{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;overflow:visible!important;animation:none!important}
+.tpx:after{display:none!important}
+.tpx b,.tpx em{color:var(--tx)}
+.tpx.ok .ar{color:#4ade80}.tpx.no .ar{color:#f87171}
+.tpx .ar svg{animation:none!important}
+.tcr{display:none!important}
+.tpa .tn{position:absolute;right:-13px;bottom:-8px;z-index:3;font:800 50px/1 Inter,sans-serif;color:rgba(18,18,20,.6);-webkit-text-stroke:1.5px rgba(255,255,255,.6);pointer-events:none}
+.tps{padding-top:6px!important}
+/* ---- report progress line: Windows 11 style flowing liquid ---- */
+.lqc{padding:16px 16px 14px;border-radius:20px}
+.lqc>small{margin:4px 0 12px}
+.lqtrack{height:10px!important;border:0!important;background:rgba(255,255,255,.12)!important;box-shadow:none!important;border-radius:99px!important}
+.lqdots,.lqls{display:none!important}
+.lqfill{border-radius:99px!important;background:linear-gradient(90deg,#16a34a,#4ade80,#86efac,#4ade80,#16a34a)!important;background-size:300% 100%!important;animation:lqshift 2.4s linear infinite;transition:width .8s cubic-bezier(.2,.8,.2,1)!important;overflow:hidden}
+.lqfill i{display:none!important}
+.lqfill:before{content:"";position:absolute;inset:0 auto 0 0;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:translateX(-120%);animation:lqshine 1.5s ease-in-out infinite}
+@keyframes lqshift{to{background-position:-300% 0}}
+@keyframes lqshine{to{transform:translateX(260%)}}
+</style>
+<script>
+/* lighter page-change animation */
+function stagger(els,dir,base){els.forEach((el,k)=>{if(!el.animate)return;el.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:220,delay:Math.min(k*18,110),easing:'ease-out',fill:'backwards'})})}
+/* progress line = exact % */
+(function(){const fix=()=>{const f=document.getElementById('lqfill'),p=document.getElementById('lqp');if(f&&p)f.style.width=(parseInt(p.textContent)||0)+'%'};
+const o=lqUpd;lqUpd=function(){o();fix()};addEventListener('input',fix);addEventListener('change',fix)})();
+</script></body></html>
