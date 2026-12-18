@@ -727,8 +727,9 @@ svg.insertAdjacentHTML('beforeend',`<g class="mk"><line x1="${X}" x2="${X}" y1="
 const card=svg.closest('.card'),cr=card.getBoundingClientRect(),L=Math.max(70,Math.min(cr.width-70,px-cr.left));
 card.insertAdjacentHTML('beforeend',`<div class="bub" style="left:${L}px;top:${py-cr.top-12}px;--ax:${px-cr.left-L}px"><b>${fmtD(d)}</b><span>${v[i]}%${df==null?'':` <em class="${df>=0?'u':'d'}">${df>=0?'▲':'▼'} ${Math.abs(df)}%</em>`}</span><b>${n} report${n==1?'':'s'}</b></div>`)}
 const DEFAV='https://i.postimg.cc/pTLzrXL8/39096.png',OROLE={ceo:'CEO',frontman:'Frontman',director:'Director',manager:'Manager',vice:'Vice manager'};
+function openOw(k){const o=OW[k];if(!o||!o.name)return;const p=Math.max(0,Math.min(100,Math.round(+o.pct||0)));show(`<div class="pf"><div class="cover"></div>${img({photo:okUrl(o.photo)?o.photo:DEFAV})}<h2>${esc(o.name)}</h2><small>${esc(OROLE[k])}</small>${o.duty?`<p style="margin:8px 20px;color:#aaa">${esc(o.duty)}</p>`:''}</div><div class="card"><small>Performance</small><br><b>${p}%</b></div>`)}
 function ownersList(){const L=Object.keys(OROLE).map((k,i)=>({k,i,...(OW[k]||{})})).filter(o=>o.name).map(o=>({...o,p:Math.max(0,Math.min(100,Math.round(+o.pct||0)))})).sort((a,b)=>b.p-a.p||a.i-b.i);if(!L.length)return'';
-return `<div class="ows">${L.map((o,n)=>`<div class="ow"><div class="rk r${n<3?n+1:0}">${n<3?CROWN:''}<b>${n+1}</b></div><img class="av" src="${esc(okUrl(o.photo)?o.photo:DEFAV)}" alt=""><div class="owt"><span class="owr">${esc(OROLE[o.k])}</span><b>${esc(o.name)}</b>${o.duty?`<span class="owd">${esc(o.duty)}</span>`:''}</div><div class="owp">${o.p}%</div></div>`).join('')}</div>`}
+return `<div class="ows">${L.map((o,n)=>`<div class="ow" onclick="openOw('${o.k}')" style="cursor:pointer"><div class="rk r${n<3?n+1:0}">${n<3?CROWN:''}<b>${n+1}</b></div><img class="av" src="${esc(okUrl(o.photo)?o.photo:DEFAV)}" alt=""><div class="owt"><span class="owr">${esc(OROLE[o.k])}</span><b>${esc(o.name)}</b>${o.duty?`<span class="owd">${esc(o.duty)}</span>`:''}</div><div class="owp">${o.p}%</div></div>`).join('')}</div>`}
 let subs=[],ready;
 function load(){return ready||(ready=new Promise((ok,no)=>{const got=new Set;const watch=(n,q,set)=>subs.push(q.onSnapshot({includeMetadataChanges:true},s=>{if(got.has(n)&&!s.docChanges().length)return;set(s.docs.map(d=>({id:d.id,...d.data()})));me=users.find(u=>u.id==A.currentUser?.uid);if(!got.has(n)&&s.metadata.fromCache&&(n==1?!me:s.empty))return;got.add(n);if(got.size==4){ok();if(me&&tab=='home'&&!$('app').hidden){const y=scrollY;home();scrollTo(0,y)}}},no));
 watch(1,D.collection('users'),x=>users=x);watch(2,D.collection('reports').where('date','>=',day(29)),x=>reps=x);watch(3,D.collection('adjust').where('date','>=',day(29)),x=>{const c=x.find(d=>d.id=='cfg_targets');TG=c&&c.t||{};const ow=x.find(d=>d.id=='cfg_owners');OW=ow&&ow.owners||{};adj=x.filter(d=>!/^cfg_/.test(d.id))});watch(4,D.collection('tasks'),x=>tasks=x)}))}
@@ -805,17 +806,8 @@ $('nav').innerHTML=nv('dash','Home',0)+nv('slot','History',1)+nv('edit','Report'
 let FXT;function fx(){const a=$('app');a.classList.remove('enter','back');void a.offsetWidth;a.classList.add('enter');clearTimeout(FXT);FXT=setTimeout(()=>a.classList.remove('enter'),950)}
 const mark=i=>document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',+b.dataset.i==i));
 function go(i){closeUI();if(i==6)return A.signOut().then(()=>location.reload());if(ovl){ovl=0;if(i===cp){skip=1;history.back()}else history.replaceState({p:i},'')}else if(i!==cp)history.pushState({p:i},'');render(i)}
-function render(i){const M=$('main'),prev=cp;if(i===prev||$('app').hidden||RM()||!M.firstChild)return renderNow(i);
-const r=M.getBoundingClientRect(),g=M.cloneNode(true),cs=getComputedStyle(M);
-g.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));g.removeAttribute('id');g.inert=true;
-const bg=cs.backgroundColor,tr=!bg||bg=='transparent'||/rgba\(.*,\s*0\)$/.test(bg);
-g.style.cssText+=`;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;box-sizing:border-box;overflow:hidden;z-index:4;pointer-events:none;background:${tr?getComputedStyle(document.body).backgroundColor:bg}`;
-document.body.appendChild(g);document.documentElement.style.overflowX='hidden';
-const dir=i>prev?1:-1;
-g.style.zIndex=4;
-renderNow(i);fadeOut(g,170);document.documentElement.style.overflowX='';
-stagger(items(M),dir,90)}
-function renderNow(i){cp=i;mark(i);const M=$('main');tab=['home','','','','','me'][i];scrollTo(0,0);
+function render(i){const prev=cp;if(i===prev||$('app').hidden||RM()||!$('main').firstChild)return renderNow(i);const dir=i>prev?1:-1;renderNow(i);stagger(items($('main')),dir,0)}
+function renderNow(i){document.querySelectorAll('body>main').forEach(x=>x.remove());cp=i;mark(i);const M=$('main');tab=['home','','','','','me'][i];scrollTo(0,0);
 if(i==0)home();
 if(i==1)M.innerHTML=histHTML();
 if(i==2&&isL(me))M.innerHTML=`<h2>Quick report</h2><div class="card" style="cursor:default"><b>No report needed</b><small>Your position (${PN[me.pos]}) does not submit daily reports. You can view everyone else’s reports from Home and History.</small></div>`;
@@ -872,7 +864,7 @@ addEventListener('mousedown',e=>{if(e.button==0)start(e.clientX,e.clientY,e.targ
 /* staggered content-in page transition */
 function items(M){const o=[];[...M.children].forEach(c=>{if(c.matches('.ows,.tps,.chips,.kpis,.grid,.list')&&c.children.length>1)o.push(...c.children);else o.push(c)});return o}
 function stagger(els,dir,base){const e='cubic-bezier(.2,.8,.2,1)';els.forEach((el,k)=>{if(!el.animate)return;const dl=(base||0)+Math.min(k*55,520);el.animate([{opacity:0,transform:`translate(${dir*16}px,26px) scale(.96)`,filter:'blur(3px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:620,delay:dl,easing:e,fill:'backwards'})})}
-function fadeOut(g,ms){const a=g.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-10px) scale(.985)'}],{duration:ms,easing:'ease-in',fill:'forwards'});a.onfinish=a.oncancel=()=>g.remove()}
+function fadeOut(g,ms){const a=g.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-10px) scale(.985)'}],{duration:ms,easing:'ease-in',fill:'forwards'});a.onfinish=a.oncancel=()=>g.remove();setTimeout(()=>g.remove(),ms+400)}
 /* search */
 const hints=['Search an admin name','Search Page developer','Search Provider team','Search Web developer'];let hi=0;
 const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
