@@ -1,4 +1,13 @@
-<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MVBD AR</title>
+<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><script src="https://telegram.org/js/telegram-web-app.js"></script><script>
+(function(){const h=history,ps=h.pushState,rs=h.replaceState,dep=()=>{const s=h.state;return s&&typeof s.d=='number'?s.d:0};let bb=null;
+function sync(){if(!bb)return;try{dep()>0?bb.show():bb.hide()}catch(_){}}
+h.pushState=function(s,t,u){const r=ps.call(h,Object.assign({},s,{d:dep()+1}),t,u);sync();return r};
+h.replaceState=function(s,t,u){const o=Object.assign({},s);if(typeof o.d!='number')o.d=dep();const r=rs.call(h,o,t,u);sync();return r};
+const tg=window.Telegram&&window.Telegram.WebApp;
+if(tg&&(tg.initData||(tg.platform&&tg.platform!=='unknown'))){try{tg.ready()}catch(_){}
+if(tg.BackButton&&(!tg.isVersionAtLeast||tg.isVersionAtLeast('6.1'))&&!window.__mvbdTgBack){window.__mvbdTgBack=1;bb=tg.BackButton;
+tg.onEvent('backButtonClicked',()=>{if(dep()>0)h.back()});addEventListener('popstate',sync);addEventListener('pageshow',sync);sync()}}})();
+</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MVBD AR</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Oswald:wght@600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media=\'all\'"><style>
 *{box-sizing:border-box;margin:0;font-family:inherit}
@@ -715,9 +724,9 @@ function updBell(){const b=$('nb');if(!b||!me)return;const n=unseen().length,was
 const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'Just now':m<60?m+' min ago':m<1440?Math.floor(m/60)+' h ago':new Date(t).toLocaleDateString('en',{day:'numeric',month:'short'})};
 function notif(){if($('nsheet').classList.contains('on'))return nclose();const us=unseen().map(n=>n.id),L=myNT();
 $('nlist').innerHTML=L.length?L.map((n,i)=>`<div class="nti${us.includes(n.id)?' new':''}" style="--d:${i*70}ms"><span class="nic"><svg viewBox="0 0 24 24"><path d="M6 17v-6a6 6 0 0112 0v6l2 2H4zM10 21h4"/></svg></span><div><b>${esc(n.title)}</b><p>${esc(n.body||'')}</p><small>${ago(n.at)}</small></div>${us.includes(n.id)?'<i class="nd"></i>':''}</div>`).join(''):'<p class="nem">No notifications yet</p>';
-$('nshade').style.display='block';requestAnimationFrame(()=>{$('nsheet').classList.add('on');$('nshade').classList.add('on')});
+$('nshade').style.display='block';if(!ovl){ovlPush();nOwn=1}requestAnimationFrame(()=>{$('nsheet').classList.add('on');$('nshade').classList.add('on')});
 if(us.length)setTimeout(()=>{try{localStorage[SK()]=JSON.stringify([...new Set([...seen(),...L.map(n=>n.id)])])}catch(_){}updBell();document.querySelectorAll('#nlist .nti.new').forEach(e=>e.classList.add('seen'))},1600)}
-function nclose(){$('nsheet').classList.remove('on');$('nshade').classList.remove('on');setTimeout(()=>{if(!$('nsheet').classList.contains('on'))$('nshade').style.display='none'},420)}
+function nHide(){$('nsheet').classList.remove('on');$('nshade').classList.remove('on');setTimeout(()=>{if(!$('nsheet').classList.contains('on'))$('nshade').style.display='none'},420)}
 /* calendar */
 const HR={},CAL={},MN=['January','February','March','April','May','June','July','August','September','October','November','December'],pad=n=>String(n).padStart(2,'0');
 function loadHist(u){if(HR[u.id]!==undefined)return;HR[u.id]=null;D.collection('reports').where('uid','==',u.id).get().then(q=>{HR[u.id]=q.docs.map(d=>({id:d.id,...d.data()}));drawCal(u.id)}).catch(()=>{HR[u.id]=undefined})}
@@ -731,8 +740,8 @@ function drawCal(id){const e=$('cal'),u=users.find(x=>x.id==id);if(e&&u&&e.datas
 function calNav(id,d){const c=CAL[id];let v=c.y*12+c.m+d;c.y=Math.floor(v/12);c.m=v%12;drawCal(id)}
 function calOpen(id,ds){const u=users.find(x=>x.id==id),x=calMap(u).get(ds);$('dt').textContent=new Date(ds+'T00:00:00').toLocaleDateString('en',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const L=tasksOn(u,ds);$('dbody').innerHTML=x?dayCard(u,x):`<div class="rc"><div class="rh"><span class="hi" style="background:#ef444428;color:#ef4444">${ic('x')}</span><div class="rt"><b>No report submitted</b><small>This day was missed</small></div></div>${L.map(t=>taskRow(t.title,false,L.length)).join('')}</div>`;
-$('dshade').style.display='block';requestAnimationFrame(()=>{$('dsheet').classList.add('on');$('dshade').classList.add('on')})}
-function dclose(){$('dsheet').classList.remove('on');$('dshade').classList.remove('on');setTimeout(()=>{if(!$('dsheet').classList.contains('on'))$('dshade').style.display='none'},420)}
+$('dshade').style.display='block';if(!ovl){ovlPush();dOwn=1}requestAnimationFrame(()=>{$('dsheet').classList.add('on');$('dshade').classList.add('on')})}
+function dHide(){$('dsheet').classList.remove('on');$('dshade').classList.remove('on');setTimeout(()=>{if(!$('dsheet').classList.contains('on'))$('dshade').style.display='none'},420)}
 /* page backgrounds */
 let BG={},BGK='',BGN=0;try{BG=JSON.parse(localStorage.mvbdBg||'{}')}catch(_){}
 const PGK=i=>({0:'home',1:'history',2:'report',3:'report',4:'tasks',5:'profile'})[i]||'home';
@@ -787,9 +796,11 @@ watch(1,D.collection('users'),x=>users=x);watch(2,D.collection('reports').where(
 
 /* sheet and side */
 const sheet=$('sheet');let sy,dy;
-let ovl=0,skip=0,pend=0,cp=0;function ovlPush(){if(!ovl){history.pushState({o:1},'');ovl=1}}
+let ovl=0,skip=0,pend=0,cp=0,nOwn=0,dOwn=0;function ovlPush(){if(!ovl){history.pushState({o:1},'');ovl=1}}
 function show(h){$('side').classList.remove('on');$('body').innerHTML=h;$('body').scrollTop=0;sheet.style.transform='none';$('shade').style.display='block';ovlPush()}
-function closeUI(){sheet.style.transform='';$('side').classList.remove('on');$('shade').style.display='none'}
+function closeUI(){sheet.style.transform='';$('side').classList.remove('on');$('shade').style.display='none';nOwn=dOwn=0;if($('nsheet').classList.contains('on'))nHide();if($('dsheet').classList.contains('on'))dHide()}
+function nclose(){if(nOwn&&ovl){nOwn=0;history.back()}else nHide()}
+function dclose(){if(dOwn&&ovl){dOwn=0;history.back()}else dHide()}
 function close_(){if(ovl)history.back();else closeUI()}
 function side(o){$('side').classList.toggle('on',!!o);if(o)ovlPush()}
 $('grab').onpointerdown=e=>{sy=e.clientY;dy=0;e.target.setPointerCapture(e.pointerId);sheet.style.transition='none'};
