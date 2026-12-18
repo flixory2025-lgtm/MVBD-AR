@@ -1107,4 +1107,26 @@ function stagger(els,dir,base){els.forEach((el,k)=>{if(!el.animate)return;el.ani
 /* progress line = exact % */
 (function(){const fix=()=>{const f=document.getElementById('lqfill'),p=document.getElementById('lqp');if(f&&p)f.style.width=(parseInt(p.textContent)||0)+'%'};
 const o=lqUpd;lqUpd=function(){o();fix()};addEventListener('input',fix);addEventListener('change',fix)})();
+</script><style>
+/* ---- header icons like side-menu icons ---- */
+header .ib{width:32px;height:32px;padding:0!important;border-radius:10px;border:0;background:var(--bg);box-shadow:var(--out2);color:var(--g);display:grid;place-items:center;flex:none}
+header .ib svg.ic{width:16px;height:16px}
+/* ---- opened inside an app (toolbar on top): header sits below it ---- */
+:root{--appbar:84px}
+@media(max-width:899px){
+html.inapp #app{padding-top:var(--appbar)!important}
+html.inapp header{top:var(--appbar)!important;height:58px!important;padding-top:0!important}
+html.inapp .side nav{padding-top:calc(var(--appbar) + 10px)!important}
+html.inapp #nsheet{padding-top:calc(var(--appbar) + 14px)!important;max-height:calc(100vh - 60px)!important}
+html.inapp:after{content:"";position:fixed;left:0;right:0;top:0;height:var(--appbar);background:linear-gradient(#000,rgba(0,0,0,.75) 70%,transparent);opacity:0;transition:opacity .2s;pointer-events:none;z-index:29}
+html.inapp.sc:after{opacity:1}
+}
+</style>
+<script>
+(function(){const h=document.documentElement,q=new URLSearchParams(location.search);let f=q.get('inapp');
+try{if(f!=null)localStorage.mvbdInapp=f;else f=localStorage.mvbdInapp}catch(_){}
+const ap=q.get('appbar');try{if(ap&&+ap>0)localStorage.mvbdAppbar=ap;const a=localStorage.mvbdAppbar;if(a&&+a>0)h.style.setProperty('--appbar',(+a)+'px')}catch(_){}
+const det=()=>/;\s?wv\)/.test(navigator.userAgent)||(!matchMedia('(display-mode: standalone)').matches&&innerHeight>=screen.height*.95);
+h.classList.toggle('inapp',f=='1'?true:f=='0'?false:det());
+let t=0;addEventListener('scroll',()=>{if(t)return;t=1;requestAnimationFrame(()=>{t=0;h.classList.toggle('sc',scrollY>4)})},{passive:true})})();
 </script></body></html>
