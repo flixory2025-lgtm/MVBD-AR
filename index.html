@@ -680,33 +680,21 @@ const kind=k=>KIND[k]||(TEXT.includes(k)?'txt':'num');
 const DEF={page:{posts:10,followers:20,eng:20,mins:5},provider:{movies:10,series:5},web:{projects:1,hours:1},support:{people:30},planning:{plans:3,errors:1,rating:10}};
 let TG={},OW={};
 const tgt=(team,k,d=day())=>{const a=Array.isArray(TG[team])?TG[team]:[];let v=null;for(const e of a)if(e.from<=d)v=e.v;const x=v&&v[k]!=null?+v[k]:(DEF[team]||{})[k];return x>0?x:0};
-/* ---- accurate % engine: every day is scored 0-100 on its own, a period % = the plain average of its counted days ---- */
-const RI={};
-function repIdx(u){const h=HR[u.id]||null;let c=RI[u.id];if(!c||c.a!==reps||c.h!==h||c.n!==reps.length||c.hn!==(h?h.length:0)){const m=new Map(),seen=new Set();(h||[]).concat(reps.filter(x=>x.uid==u.id)).forEach(x=>{const k=x.id||(x.uid+'_'+x.date);if(seen.has(k))return;seen.add(k);let l=m.get(x.date);if(!l)m.set(x.date,l=[]);l.push(x)});c=RI[u.id]={a:reps,h,n:reps.length,hn:h?h.length:0,m}}return c.m}
-const repsOn=(u,d)=>repIdx(u).get(d)||[];
-const repOn=(u,d)=>{const a=repsOn(u,d);return a.length>1?a.reduce((p,q)=>(q.at||0)>(p.at||0)?q:p):a[0]};
-/* score (0..1) of one metric: average of its per-day scores, each day capped at 100% so one big day can never hide a missed day */
-function metricScore(k,team,r,ds){const kd=kind(k);if(kd=='txt')return null;const sc=[];
-ds.forEach(d=>{const T=tgt(team,k,d);if(!T)return;const rr=r.filter(x=>x.date==d);let s;
-if(kd=='yn')s=rr.some(x=>/^y/i.test(String((x.d||{})[k]||'').trim()))?1:0;
-else{const q=rr.reduce((a,x)=>a+(kd=='rate'?Math.min(10,Math.max(0,+(x.d||{})[k]||0)):Math.max(0,+(x.d||{})[k]||0)),0);s=Math.min(1,q/T)}
-sc.push(s)});
-return sc.length?sc.reduce((a,b)=>a+b,0)/sc.length:null}
-const tasksOn=(u,d)=>{const x=repOn(u,d);return tasks.filter(t=>t.date==d&&(t.team==u.pos||t.team=='all')&&(!x||(x.at||0)>=(t.at||0)||(x.task&&x.task[t.id])))};
-const taskDone=(u,d,L)=>{const x=repOn(u,d);return L.length&&x&&x.task?L.filter(t=>x.task[t.id]&&x.task[t.id].v=='Yes').length/L.length:0};
-const clamp100=v=>Math.max(0,Math.min(100,v));
-/* one day, 0..100 (null = nothing was required that day). report 70% + tasks 30% on task days; admin override/bonus applied to that day */
-function dayScore(u,d){const O=adj.filter(x=>x.uid==u.id&&x.date==d),ov=O.filter(x=>x.override!=null&&x.override!=='').pop(),ex=O.reduce((q,x)=>q+(+x.bonus||0)+(+x.pts||0),0);
-if(ov)return clamp100((+ov.override||0)+ex);
-const r=repsOn(u,d),ms=Object.keys(FIELDS[u.pos]||{}).map(k=>metricScore(k,u.pos,r,[d])).filter(x=>x!=null),L=tasksOn(u,d);
-let b=null;const m=ms.length?ms.reduce((q,x)=>q+x,0)/ms.length:null,t=L.length?taskDone(u,d,L):null;
-if(m!=null&&t!=null)b=.7*m+.3*t;else if(m!=null)b=m;else if(t!=null)b=t;
-if(b==null)return O.length?clamp100(ex):null;
-return clamp100(b*100+ex)}
-/* the days that count for a period: not before the user joined, and today only once submitted (an unfinished day is not a miss yet) */
-function rangeDays(u,f){const[a,b]=RANGE[f],st=u.created||u.join||'',td=day(),out=[];
-for(let i=a;i>=b;i--){const d=day(i);if(a!==b&&d==td&&!repsOn(u,d).length&&!adj.some(x=>x.uid==u.id&&x.date==d))continue;if(st&&d<st&&!repsOn(u,d).length&&!adj.some(x=>x.uid==u.id&&x.date==d))continue;out.push(d)}return out}
-function pct(u,f){const sc=rangeDays(u,f).map(d=>dayScore(u,d)).filter(x=>x!=null);return sc.length?Math.round(sc.reduce((q,x)=>q+x,0)/sc.length):0}
+function metricScore(k,team,r,ds){const kd=kind(k);if(kd=='txt')return null;const tds=ds.filter(d=>tgt(team,k,d));if(!tds.length)return null;const rr=r.filter(x=>tds.includes(x.date));
+if(kd=='yn')return Math.min(1,new Set(rr.filter(x=>/^y/i.test(x.d[k]||'')).map(x=>x.date)).size/tds.length);
+const T=tds.reduce((a,d)=>a+tgt(team,k,d),0),q=rr.reduce((a,x)=>a+(kd=='rate'?Math.min(10,+x.d[k]||0):(+x.d[k]||0)),0);return Math.min(1,q/T)}
+const tasksOn=(u,d)=>{const x=reps.find(r=>r.uid==u.id&&r.date==d);return tasks.filter(t=>t.date==d&&(t.team==u.pos||t.team=='all')&&(!x||x.at>=t.at||(x.task&&x.task[t.id])))};
+const taskDone=(u,d,L)=>L.filter(t=>reps.some(r=>r.uid==u.id&&r.date==d&&r.task&&r.task[t.id]&&r.task[t.id].v=='Yes')).length/L.length;
+function pct(u,f){const[a,b]=f=='month'?[new Date().getDate()-1,0]:RANGE[f];let ds=[];for(let i=b;i<=a;i++){const d=day(i);ds.push(d)}
+const N=ds.length||1,O=adj.filter(x=>x.uid==u.id&&ds.includes(x.date)),r=reps.filter(x=>x.uid==u.id&&ds.includes(x.date)&&!O.some(o=>o.date==x.date&&o.override!=null));
+const ms=Object.keys(FIELDS[u.pos]||{}).map(k=>metricScore(k,u.pos,r,ds)).filter(x=>x!=null);
+let v=ms.length?ms.reduce((t,x)=>t+x,0)/ms.length*100:0;
+/* task day: report 70% + task 30% */
+let k=0,got=0;ds.forEach(d=>{if(O.some(o=>o.date==d&&o.override!=null))return;const L=tasksOn(u,d);if(L.length){k++;got+=taskDone(u,d,L)}});
+v=v*(1-.3*k/N)+30*got/N;
+/* admin override / bonus */
+O.forEach(x=>v+=((x.override??0)+(x.bonus||0)+(+x.pts||0))/N);
+return Math.round(Math.max(0,Math.min(100,v)))}
 
 const okUrl=x=>/^https?:\/\//i.test(x||'');
 const covSt=u=>okUrl(u.cover)?` style="background:url('${esc(encodeURI(u.cover).replace(/'/g,'%27'))}') center/cover no-repeat"`:'';
@@ -719,7 +707,7 @@ return `<svg class="tr" viewBox="0 0 310 132" onclick="chartTap(event,'${id}')">
 ${[0,25,50,75,100].map(p=>`<path d="M26,${Y(p)}H300" stroke="#8a97a8" stroke-opacity=".22"/><text x="0" y="${Y(p)+3}">${p}%</text>`).join('')}
 <path class="ar" d="${path(v)}L${lx},112L26,112Z" fill="url(#${id})"/><path class="ln" pathLength="1" d="${path(avg)}" fill="none" stroke="#14b8a6" stroke-width="2" opacity=".6"/><path class="ln glow" pathLength="1" d="${path(v)}" fill="none" stroke="url(#${id}l)" stroke-width="3.5" stroke-linecap="round"/>
 <g class="tip"><circle cx="${lx}" cy="${ly}" r="5" fill="#fff" stroke="hsl(${h},80%,40%)" stroke-width="3"/><rect x="${lx-30}" y="${ly-27}" width="36" height="17" rx="6" fill="#fff"/><text x="${lx-12}" y="${ly-15}" text-anchor="middle" style="fill:#14200a;font-weight:700">${v[29]}%</text></g>${[29,22,15,8,0].map(n=>`<text x="${X(29-n)-8}" y="128">${new Date(day(n)).getUTCDate()}/${new Date(day(n)).getUTCMonth()+1}</text>`).join('')}</svg>`}
-function pct1(u,d){const v=dayScore(u,d);return v==null?0:Math.round(v)}
+function pct1(u,d){const n=Math.round((new Date(day())-new Date(d))/864e5);RANGE._=[n,n];return pct(u,'_')}
 const chips=(cur,fn)=>`<div class="tabs">${['today','yesterday','7 days','30 days'].map(f=>`<button class="${f==cur?'on':''}" onclick="${fn}('${f}')">${f[0].toUpperCase()+f.slice(1)}</button>`).join('')}</div>`;
 const CROWN='<svg class="cw" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>';
 const card=(u,i,f)=>`<div class="card rkc"><div class="row"><div class="rk r${i<3?i+1:0}">${i<3?CROWN:''}<b>${i+1}</b></div><div class="who" onclick="open_('${u.id}')">${img(u)}<div><b>${esc(u.name)}</b><br><small>${PN[u.pos]}</small></div></div><b class="rp2">${pct(u,f)}%</b></div>${chart(u)}<small>Tap the line to see a day · last 30 days</small></div>`;
@@ -767,9 +755,11 @@ function moodRow(p){p=Math.max(0,Math.min(100,+p||0));const h=(p*.95).toFixed(1)
 const eye=(x,sg)=>`<g transform="translate(${x} 57)" style="--sg:${sg}"><g class="ey" ><circle r="11" fill="#fff"/><circle class="pu" r="5.6" fill="#1d0f0b"/><circle class="pu" cx="1.9" cy="-2" r="1.7" fill="#fff"/></g><g clip-path="url(#eyc)"><rect class="lid" x="-20" y="-40" width="40" height="40"/></g></g>`;
 return `<div class="mrow"><small class="mcap">${cap}</small><div class="mwk"><svg class="mood${first?' first':''}${p<30?' ang':''}" viewBox="0 0 100 100" style="--h:${h};--tilt:${tilt};--cov:${cov}"><ellipse cx="50" cy="95" rx="30" ry="4" fill="rgba(0,0,0,.28)"/><g class="mb"><g filter="url(#fur)"><circle cx="50" cy="54" r="40" style="fill:hsl(var(--h),85%,34%)"/><circle cx="47" cy="50" r="33" style="fill:hsl(var(--h),88%,46%)"/><circle cx="50" cy="54" r="38" fill="none" stroke-width="5" stroke-dasharray="1.2 2.2" style="stroke:hsl(var(--h),90%,55%)"/><ellipse cx="40" cy="34" rx="20" ry="12" style="fill:hsl(var(--h),92%,64%)" opacity=".5"/></g>${eye(33,1)}${eye(67,-1)}</g></svg></div></div>`}
 const ARU='<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',ARD='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>';
+const topRangeInfo=()=>new Date().getDate()<=7?{f:'7 days',lbl:'Last 7 days'}:{f:'month',lbl:'This month'};
 function topStrip(){if(!users.length)return '';
-const L=users.filter(u=>!isL(u)).map(u=>({u,p:pct(u,'30 days'),t:pct(u,'today'),y:pct1(u,day(1)),on:reps.some(x=>x.uid==u.id&&x.date==day()),m:!reps.some(x=>x.uid==u.id&&(x.date==day()||x.date==day(1)))&&(u.created||'')<=day(1)})).sort((a,b)=>b.p-a.p);
-return `<div class="tph"><h3>Top performers</h3><small>Last 30 days</small></div><div class="tps" id="tps">${L.map(({u,p,t,y,on,m},n)=>{const up=!m;return `<div class="tp" onclick="open_('${u.id}')"><div class="tpx ${m?'no':'ok'}"><span class="ar">${up?ARU:ARD}</span><b data-to="${p}">0</b><em>%</em></div><div class="tpa"><span class="tn ${n<3?'r'+n:'rx'}">${n+1}</span>${img(u)}</div><span class="tpn">${esc((u.name||'').split(' ')[0])}</span></div>`}).join('')}</div>`}
+const{f:tf,lbl:tlbl}=topRangeInfo();
+const L=users.filter(u=>!isL(u)).map(u=>({u,p:pct(u,tf),t:pct(u,'today'),y:pct1(u,day(1)),on:reps.some(x=>x.uid==u.id&&x.date==day()),m:!reps.some(x=>x.uid==u.id&&(x.date==day()||x.date==day(1)))&&(u.created||'')<=day(1)})).sort((a,b)=>b.p-a.p);
+return `<div class="tph"><h3>Top performers</h3><small>${tlbl}</small></div><div class="tps" id="tps">${L.map(({u,p,t,y,on,m},n)=>{const up=!m;return `<div class="tp" onclick="open_('${u.id}')"><div class="tpx ${m?'no':'ok'}"><span class="ar">${up?ARU:ARD}</span><b data-to="${p}">0</b><em>%</em></div><div class="tpa"><span class="tn ${n<3?'r'+n:'rx'}">${n+1}</span>${img(u)}</div><span class="tpn">${esc((u.name||'').split(' ')[0])}</span></div>`}).join('')}</div>`}
 let dr=null,dmv=0;
 addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.tps');if(t&&e.pointerType=='mouse')dr={t,x:e.clientX,s:t.scrollLeft}});
 addEventListener('pointermove',e=>{if(!dr)return;const d=e.clientX-dr.x;if(Math.abs(d)>5)dmv=1;dr.t.scrollLeft=dr.s-d});
@@ -842,7 +832,7 @@ const rows=Object.keys(F).map((k,i)=>x.d[k]==null||x.d[k]===''?'':mrow(t,k,x.d[k
 const tk=Object.values(x.task||{}).map(o=>taskRow(o.title,o.v=='Yes',Object.keys(x.task).length)).join('');
 const ls=(x.links||[]).length?`<div class="mr tx"><div class="mi" style="--c:#5fc8ff">${ic('globe')}</div><div class="mb"><div class="mt"><span>Links</span></div><p class="mv">${x.links.map(link).join('')}</p></div></div>`:'';
 return `<div class="rc"><div class="rh"><span class="hi">${ic('ana')}</span><div class="rt"><b>${fmtD(x.date)}</b><small>Submitted ${tm}</small></div><span class="dp">${pct1(u,x.date)}%</span></div>${rows}${tk}${ls}</div>`}
-function summary(u,f,fn){const[a,b]=RANGE[f],t=u.pos,F=FIELDS[t],ds=rangeDays(u,f);
+function summary(u,f,fn){const[a,b]=RANGE[f],t=u.pos,F=FIELDS[t],ds=[];for(let i=b;i<=a;i++)ds.push(day(i));
 const r=reps.filter(x=>x.uid==u.id&&x.date>=day(a)&&x.date<=day(b)),ov=pct(u,f);
 const rows=Object.keys(F).filter(k=>kind(k)!='txt'&&ds.some(d=>tgt(t,k,d))).map((k,i)=>{const kd=kind(k),tds=ds.filter(d=>tgt(t,k,d)),rr=r.filter(x=>tds.includes(x.date)),sc=metricScore(k,t,r,ds)||0,T=tds.reduce((q,d)=>q+tgt(t,k,d),0);let val,sub;
 if(kd=='yn'){val=new Set(rr.filter(x=>/^y/i.test(x.d[k]||'')).map(x=>x.date)).size;sub=' / '+tds.length+' day'+(tds.length>1?'s':'')}
@@ -851,7 +841,7 @@ else{val=Math.round(rr.reduce((q,x)=>q+(+x.d[k]||0),0)*10)/10;sub=' / '+Math.rou
 return brow(t,k,val,sub,sc,i)}).join('');
 const ad=adj.filter(x=>x.uid==u.id&&x.date>=day(a)&&x.date<=day(b)&&(+x.pts||x.reason)).sort((p,q)=>q.date<p.date?-1:1);
 const adh=ad.map(x=>{const n=+x.pts||0,c=n>=0?'#4ade80':'#ff7b7b';return `<div class="mr tx"><div class="mi" style="--c:${c}">${ic(n>=0?'up':'down')}</div><div class="mb"><div class="mt"><span>Admin adjustment · ${fmtD(x.date)}</span><b style="color:${c}">${n>0?'+':''}${n}%</b></div><p class="mv">${esc(x.reason||'')}</p></div></div>`}).join('');
-const td=taskDays(u,a,b).filter(o=>ds.includes(o.d)),tn=td.reduce((q,o)=>q+o.L.length,0),dn=td.reduce((q,o)=>q+Math.round(taskDone(u,o.d,o.L)*o.L.length),0);
+const td=taskDays(u,a,b),tn=td.reduce((q,o)=>q+o.L.length,0),dn=td.reduce((q,o)=>q+Math.round(taskDone(u,o.d,o.L)*o.L.length),0);
 const tsum=tn?`<div class="mr"><div class="mi" style="--c:#f5a524">${ic('check')}</div><div class="mb"><div class="mt"><span>Tasks (30% on task days)</span><b>${dn}<small> / ${tn}</small></b></div><div class="mbar"><i style="width:${dn*100/tn}%;--c:#f5a524"></i></div></div><span class="mp">${Math.round(dn*100/tn)}%</span></div>`:'';
 return `<div class="rc"><div class="rh"><span class="hi">${ic('ana')}</span><div class="rt"><b>Report summary</b><small>${RLAB[f]} · ${r.length} report${r.length==1?'':'s'}</small></div>${rsel(f,fn)}</div><div class="ov"><span>Overall performance</span><b>${ov}%</b></div><div class="mbar big"><i style="width:${ov}%;--c:#c6f24a"></i></div>${rows||'<p class="mv" style="padding:10px 0;color:var(--mu)">No daily targets set for this team yet.</p>'}${tsum}${adh}</div>`}
 function reportView(u,f,fn){const[a,b]=RANGE[f],r=reps.filter(x=>x.uid==u.id&&x.date>=day(a)&&x.date<=day(b)).sort((p,q)=>q.at-p.at);
@@ -905,7 +895,7 @@ const sent=()=>reps.some(x=>x.uid==me.id&&x.date==day());
 const left=()=>{const n=new Date(),e=new Date(n);e.setHours(24,0,0,0);const t=Math.ceil((e-n)/1000);return [t/3600,t/60%60,t%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':')};
 const timerBox=()=>`<div class="cdbox"><small>Time left</small><b class="cd">${left()}</b><small>till 12 AM</small></div>`;
 let CYC=day();
-setInterval(()=>{const t=left();document.querySelectorAll('.cd').forEach(e=>e.textContent=t);if(day()!=CYC){CYC=day();if(me&&!$('app').hidden&&!ovl&&[0,1,2,3,4,5].includes(cp))renderNow(cp)}},1000);
+setInterval(()=>{const t=left();document.querySelectorAll('.cd').forEach(e=>e.textContent=t);if(day()!=CYC){CYC=day();if(me&&!$('app').hidden&&!ovl&&[0,2,4].includes(cp))renderNow(cp)}},1000);
 function mark_(e,bad){e.classList.toggle('bad',bad);const n=e.nextElementSibling;if(n&&n.className=='ferr')n.remove();if(bad)e.insertAdjacentHTML('afterend','<div class="ferr">Please fill in this field</div>')}
 addEventListener('input',e=>{if(e.target.classList.contains('bad')&&e.target.value.trim())mark_(e.target,false)});
 async function submit_(btn){const T=myTasks();if(T.some(t=>!$('tk_'+t.id))){alert('A new task was added. Please fill in the form again.');return renderNow(2)}
