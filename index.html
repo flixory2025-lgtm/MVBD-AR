@@ -727,7 +727,24 @@ svg.insertAdjacentHTML('beforeend',`<g class="mk"><line x1="${X}" x2="${X}" y1="
 const card=svg.closest('.card'),cr=card.getBoundingClientRect(),L=Math.max(70,Math.min(cr.width-70,px-cr.left));
 card.insertAdjacentHTML('beforeend',`<div class="bub" style="left:${L}px;top:${py-cr.top-12}px;--ax:${px-cr.left-L}px"><b>${fmtD(d)}</b><span>${v[i]}%${df==null?'':` <em class="${df>=0?'u':'d'}">${df>=0?'▲':'▼'} ${Math.abs(df)}%</em>`}</span><b>${n} report${n==1?'':'s'}</b></div>`)}
 const DEFAV='https://i.postimg.cc/pTLzrXL8/39096.png',OROLE={ceo:'CEO',frontman:'Frontman',director:'Director',manager:'Manager',vice:'Vice manager'};
-function openOw(k){const o=OW[k];if(!o||!o.name)return;const p=Math.max(0,Math.min(100,Math.round(+o.pct||0)));show(`<div class="pf"><div class="cover"></div>${img({photo:okUrl(o.photo)?o.photo:DEFAV})}<h2>${esc(o.name)}</h2><small>${esc(OROLE[k])}</small>${o.duty?`<p style="margin:8px 20px;color:#aaa">${esc(o.duty)}</p>`:''}</div><div class="card"><small>Performance</small><br><b>${p}%</b></div>`)}
+const ROLEINFO={
+ceo:{t:'Chief Executive Officer',about:'The CEO is the final decision maker of MVBD. Every direction, rule and big plan of the site and the admin team starts here and is approved here.',duties:['Sets the long-term vision and goals of MVBD','Approves major decisions, new projects and policy changes','Guides the whole admin team and keeps the standard high','Represents MVBD in important matters']},
+frontman:{t:'Frontman · Face of MVBD',about:'The Frontman is the public face of MVBD. He stands between the team and the audience and makes sure everyone sees a strong, friendly and professional MVBD.',duties:['Leads communication with the audience and the community','Shares announcements and keeps the team image clean','Connects admins with the leadership team','Supports daily activity and keeps the energy high']},
+director:{t:'Director',about:'The Director turns the CEO’s vision into real plans. He watches every department, checks the quality of work and makes sure goals are completed on time.',duties:['Plans and supervises the work of every team','Reviews reports and checks the quality of results','Solves problems between teams quickly','Prepares the team for new goals and tasks']},
+manager:{t:'Manager',about:'The Manager runs the daily work. He manages the system, follows each member’s progress and keeps every task moving without delay.',duties:['Manages the whole system and daily operations','Tracks member progress and daily reports','Assigns tasks and follows them until done','Reports problems and results to the Director']},
+vice:{t:'Vice Manager',about:'The Vice Manager supports the Manager in everything and takes charge when the Manager is away, so MVBD never stops working.',duties:['Assists the Manager with daily management','Takes over responsibilities when needed','Helps members who need guidance','Checks that tasks and reports are on track']}};
+function openOw(k){const o=OW[k];if(!o||!o.name)return;const I=ROLEINFO[k]||{t:OROLE[k],about:'',duties:[]},p=Math.max(0,Math.min(100,Math.round(+o.pct||0)));
+const rk=Object.keys(OROLE).map((x,i)=>({x,i,p:Math.round(+(OW[x]||{}).pct||0),n:(OW[x]||{}).name})).filter(r=>r.n).sort((a,b)=>b.p-a.p||a.i-b.i),pos=rk.findIndex(r=>r.x==k)+1,
+av=okUrl(o.photo)?o.photo:DEFAV,ban=okUrl(o.pimg)?o.pimg:'',C=2*Math.PI*52,ac=`hsl(${Math.round(p*1.15)},82%,56%)`,
+st=p>=85?'Outstanding':p>=65?'Strong':p>=40?'Growing':'Needs focus',on=Math.round(p/5);
+show(`<div class="op" style="--ac:${ac}"><div class="oph">${ban?`<img class="opb" src="${esc(ban)}" alt="" onerror="this.remove()">`:''}<i class="o1"></i><i class="o2"></i><div class="opsh"></div>
+<div class="opbd"><span class="oprole">${esc(OROLE[k])}</span><span class="oprk">#${pos} of ${rk.length}</span></div>
+<div class="opid"><div class="opav"><img src="${esc(av)}" alt=""></div><h2 class="opn">${[...String(o.name)].map((c,i)=>`<span style="animation-delay:${.25+i*.03}s">${c==' '?'&nbsp;':esc(c)}</span>`).join('')}</h2><div class="opt">${esc(I.t)}</div>${o.duty?`<div class="opd">${esc(o.duty)}</div>`:''}</div></div>
+<div class="opc opsc"><div class="opring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="rt"/><circle cx="60" cy="60" r="52" class="rf" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${(C*(1-p/100)).toFixed(1)};--c:${C.toFixed(1)}"/></svg><b><span class="cnt" data-to="${p}">0</span><em>%</em></b></div>
+<div class="opst"><small>Work score</small><b>${st}</b><div class="opseg">${[...Array(20)].map((_,i)=>`<i class="${i<on?'f':''}" style="animation-delay:${.5+i*.045}s"></i>`).join('')}</div><small>Set by the MVBD admin panel</small></div></div>
+${I.about?`<div class="opc"><h4>About this role</h4><p>${esc(I.about)}</p></div>`:''}
+${I.duties.length?`<div class="opc"><h4>What this position does</h4><ul>${I.duties.map((d,i)=>`<li style="animation-delay:${.7+i*.12}s"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><span>${esc(d)}</span></li>`).join('')}</ul></div>`:''}</div>`);
+document.querySelectorAll('#body .cnt').forEach(e=>{const to=+e.dataset.to,t0=performance.now();(function f(t){const q=Math.min(1,(t-t0)/1300);e.textContent=Math.round(to*(1-Math.pow(1-q,3)));if(q<1)requestAnimationFrame(f)})(t0)})}
 function ownersList(){const L=Object.keys(OROLE).map((k,i)=>({k,i,...(OW[k]||{})})).filter(o=>o.name).map(o=>({...o,p:Math.max(0,Math.min(100,Math.round(+o.pct||0)))})).sort((a,b)=>b.p-a.p||a.i-b.i);if(!L.length)return'';
 return `<div class="ows">${L.map((o,n)=>`<div class="ow" onclick="openOw('${o.k}')" style="cursor:pointer"><div class="rk r${n<3?n+1:0}">${n<3?CROWN:''}<b>${n+1}</b></div><img class="av" src="${esc(okUrl(o.photo)?o.photo:DEFAV)}" alt=""><div class="owt"><span class="owr">${esc(OROLE[o.k])}</span><b>${esc(o.name)}</b>${o.duty?`<span class="owd">${esc(o.duty)}</span>`:''}</div><div class="owp">${o.p}%</div></div>`).join('')}</div>`}
 let subs=[],ready;
@@ -935,4 +952,34 @@ main>.rkc,main>.rc~.rc,main>.card[onclick^="task"]{grid-column:auto;align-self:s
 main>.card[style]{width:100%;max-width:680px;justify-self:center}
 #sheet{max-width:640px!important}
 .lg,.lg[id]{max-width:440px!important;min-height:0!important}
-}</style></body></html>
+}</style><style>.op{color:#fff;text-align:left;padding-bottom:18px}
+.oph{position:relative;margin:0 -16px;min-height:330px;overflow:hidden;background:linear-gradient(160deg,#1f2a0a,#07090a 70%);border-radius:0 0 34px 34px;display:flex;flex-direction:column;justify-content:flex-end;padding:0 18px 22px;animation:opin .7s cubic-bezier(.2,.8,.2,1) both}
+.opb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:opzoom 9s ease-out both}
+.oph:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(5,6,4,.55) 55%,#050604);pointer-events:none}
+.oph .o1,.oph .o2{position:absolute;border-radius:50%;filter:blur(40px);opacity:.55;background:var(--ac);animation:oporb 7s ease-in-out infinite alternate}
+.oph .o1{width:170px;height:170px;left:-50px;top:-40px}.oph .o2{width:140px;height:140px;right:-40px;top:70px;animation-delay:-3s}
+.opsh{position:absolute;inset:0;z-index:1;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.16) 50%,transparent 60%);transform:translateX(-120%);animation:opshine 3.2s .6s ease-in-out infinite;pointer-events:none}
+.opbd{position:absolute;z-index:3;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;gap:8px}
+.oprole,.oprk{font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:8px 13px;border-radius:99px;backdrop-filter:blur(10px)}
+.oprole{background:var(--ac);color:#0b0f05;animation:oppop .6s .15s cubic-bezier(.34,1.56,.64,1) both}.oprk{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);animation:oppop .6s .3s cubic-bezier(.34,1.56,.64,1) both}
+.opid{position:relative;z-index:3;text-align:center}
+.opav{width:112px;height:112px;margin:0 auto 10px;border-radius:50%;padding:4px;background:conic-gradient(var(--ac),#fff,var(--ac));animation:opspin 6s linear infinite,opfloat 4s ease-in-out infinite;box-shadow:0 10px 34px rgba(0,0,0,.5)}
+.opav img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #050604;display:block;animation:opspin 6s linear infinite reverse}
+.op .opn{font:700 30px/1.15 'Playfair Display',Georgia,serif;margin:0 0 4px;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.6)}.opn span{display:inline-block;animation:opletter .6s cubic-bezier(.2,.8,.2,1) both}
+.opt{font:600 12px Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ac);animation:opfade .6s .6s both}
+.opd{margin-top:6px;font-size:13px;color:rgba(255,255,255,.78);animation:opfade .6s .75s both}
+.opc{margin:14px 0 0;padding:16px;border-radius:22px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);animation:opup .7s cubic-bezier(.2,.8,.2,1) both}
+.opc:nth-of-type(1){animation-delay:.35s}.opc:nth-of-type(2){animation-delay:.5s}.opc:nth-of-type(3){animation-delay:.65s}
+.opc h4{margin:0 0 8px;font:700 12px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ac)}.opc p{font-size:14px;line-height:1.65;color:rgba(255,255,255,.86);margin:0}
+.opsc{display:flex;align-items:center;gap:16px}.opring{position:relative;width:116px;height:116px;flex:none}.opring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.opring circle{fill:none;stroke-width:9;stroke-linecap:round}.opring .rt{stroke:rgba(255,255,255,.1)}.opring .rf{stroke:var(--ac);filter:drop-shadow(0 0 7px var(--ac));animation:opring 1.5s .4s cubic-bezier(.2,.8,.2,1) both}
+.opring b{position:absolute;inset:0;display:grid;place-items:center;align-content:center;font:700 30px Oswald,Inter,sans-serif}.opring em{font-style:normal;font-size:13px;opacity:.7;margin-top:-4px}.opring b>*{grid-area:1/1}.opring b{display:flex;align-items:baseline;justify-content:center;padding-top:36px}
+.opst{flex:1;min-width:0}.opst small{display:block;font-size:11px;color:rgba(255,255,255,.55)}.opst b{display:block;font:700 22px Inter,system-ui,sans-serif;color:var(--ac);margin:2px 0 8px}
+.opseg{display:grid;grid-template-columns:repeat(20,1fr);gap:2px;margin-bottom:8px}.opseg i{height:14px;border-radius:3px;background:rgba(255,255,255,.1);animation:opseg .4s both}.opseg i.f{background:var(--ac);box-shadow:0 0 8px var(--ac)}
+.op ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}.op li{display:flex;gap:11px;align-items:flex-start;font-size:14px;line-height:1.5;color:rgba(255,255,255,.88);animation:opslide .55s cubic-bezier(.2,.8,.2,1) both}
+.op li svg{flex:none;width:22px;height:22px;padding:4px;border-radius:50%;background:var(--ac);fill:none;stroke:#0b0f05;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@keyframes opin{from{opacity:0;transform:translateY(-14px)}}@keyframes opzoom{from{transform:scale(1.18)}}@keyframes oporb{to{transform:translate(30px,24px) scale(1.2)}}
+@keyframes opshine{60%,100%{transform:translateX(120%)}}@keyframes oppop{from{opacity:0;transform:scale(.6)}}@keyframes opspin{to{transform:rotate(360deg)}}
+@keyframes opfloat{50%{margin-top:-6px;margin-bottom:16px}}@keyframes opletter{from{opacity:0;transform:translateY(18px) rotateX(70deg)}}@keyframes opfade{from{opacity:0;transform:translateY(8px)}}
+@keyframes opup{from{opacity:0;transform:translateY(26px) scale(.97)}}@keyframes opring{from{stroke-dashoffset:var(--c)}}@keyframes opseg{from{opacity:0;transform:scaleY(.2)}}@keyframes opslide{from{opacity:0;transform:translateX(-18px)}}
+@media(prefers-reduced-motion:reduce){.op *{animation:none!important}}</style></body></html>
