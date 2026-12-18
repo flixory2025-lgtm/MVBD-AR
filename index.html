@@ -651,6 +651,11 @@ D.enablePersistence({synchronizeTabs:true}).catch(()=>{});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const day=(n=0)=>{const d=new Date(Date.now()+72e5);d.setDate(d.getDate()-n);return d.toLocaleDateString('en-CA')};
 const TEAMS={page:'Page developer team',web:'Web developer team',provider:'Provider team',support:'Support team',planning:'Planning team'};
+const LEAD={ceo:'CEO',frontman:'Frontman',director:'Director',manager:'Manager',vicemanager:'Vice Manager'},PN={...TEAMS,...LEAD},isL=u=>!!(u&&LEAD[u.pos]);
+let TAKEN=[],TK_AT=0;
+const posOpts=()=>`<option value="">Position</option><optgroup label="Teams">${Object.entries(TEAMS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</optgroup>`+(Object.keys(LEAD).filter(k=>!TAKEN.includes(k)).length?`<optgroup label="Leadership (only one person each)">${Object.entries(LEAD).filter(([k])=>!TAKEN.includes(k)).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</optgroup>`:'');
+const fillPos=()=>{const e=$('pos');if(!e)return;const v=e.value;e.innerHTML=posOpts();e.value=[...e.options].some(o=>o.value==v)?v:''};
+function refreshTaken(){if(Date.now()-TK_AT<8000)return;TK_AT=Date.now();D.collection('users').get({source:'server'}).then(q=>{TAKEN=q.docs.map(d=>d.data().pos).filter(p=>LEAD[p]);fillPos()}).catch(()=>{})}
 const FIELDS={page:{posts:'Posts today',followers:'New followers/members',eng:'Likes + comments + shares',mins:'Page update/settings (minutes)',updates:'What was updated on the page?'},
 provider:{movies:'Movies uploaded',series:'Series uploaded',source:'Download source',dl:'Movies downloaded'},
 web:{uploads:'Movies uploaded to mini app',projects:'Number of projects worked on',names:'Project names',hours:'Hours spent',failed:'Failed attempts'},
@@ -696,19 +701,19 @@ ${[0,25,50,75,100].map(p=>`<path d="M26,${Y(p)}H300" stroke="#8a97a8" stroke-opa
 function pct1(u,d){const n=Math.round((new Date(day())-new Date(d))/864e5);RANGE._=[n,n];return pct(u,'_')}
 const chips=(cur,fn)=>`<div class="tabs">${['today','yesterday','7 days','30 days'].map(f=>`<button class="${f==cur?'on':''}" onclick="${fn}('${f}')">${f[0].toUpperCase()+f.slice(1)}</button>`).join('')}</div>`;
 const CROWN='<svg class="cw" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>';
-const card=(u,i,f)=>`<div class="card rkc"><div class="row"><div class="rk r${i<3?i+1:0}">${i<3?CROWN:''}<b>${i+1}</b></div><div class="who" onclick="open_('${u.id}')">${img(u)}<div><b>${esc(u.name)}</b><br><small>${TEAMS[u.pos]}</small></div></div><b class="rp2">${pct(u,f)}%</b></div>${chart(u)}<small>Tap the line to see a day · last 30 days</small></div>`;
-const rank=()=>[...users].sort((a,b)=>pct(b,filter)-pct(a,filter));
+const card=(u,i,f)=>`<div class="card rkc"><div class="row"><div class="rk r${i<3?i+1:0}">${i<3?CROWN:''}<b>${i+1}</b></div><div class="who" onclick="open_('${u.id}')">${img(u)}<div><b>${esc(u.name)}</b><br><small>${PN[u.pos]}</small></div></div><b class="rp2">${pct(u,f)}%</b></div>${chart(u)}<small>Tap the line to see a day · last 30 days</small></div>`;
+const rank=()=>users.filter(u=>!isL(u)).sort((a,b)=>pct(b,filter)-pct(a,filter));
 let tab='home';
-function home(f){const sl=$('tps')?$('tps').scrollLeft:0;if(f)filter=f;tab='home';const p=pct(me,'today');$('main').innerHTML=`<p style="margin-top:10px"><small>${new Date().toDateString()}</small></p><div class="h1row"><h1>Let’s Build<br><em>Momentum</em> Today</h1>${timerBox()}</div>
-<div class="hero"><h3 style="margin:0">Your daily report</h3><p style="margin:4px 0 10px">${myTasks().length} tasks assigned to you</p><button onclick="go(2)">${sent()?'Report submitted ✓':'Submit report'}</button></div>${ownersList()}
-<div class="card" onclick="open_(me.id)"><div class="row"><b>Today’s progress</b><b style="text-align:right;font-size:18px">${p}%</b></div>${moodRow(p)}<div class="bar"><i style="width:${p}%"></i></div></div>${topStrip()}<h3>Team ranking</h3>${chips(filter,'home')}${rank().map((u,i)=>card(u,i,filter)).join('')}`;if($('tps'))$('tps').scrollLeft=sl}
+function home(f){const sl=$('tps')?$('tps').scrollLeft:0;if(f)filter=f;tab='home';const p=isL(me)?0:pct(me,'today');$('main').innerHTML=`<p style="margin-top:10px"><small>${new Date().toDateString()}</small></p><div class="h1row"><h1>Let’s Build<br><em>Momentum</em> Today</h1>${isL(me)?'':timerBox()}</div>
+${isL(me)?'':`<div class="hero"><h3 style="margin:0">Your daily report</h3><p style="margin:4px 0 10px">${myTasks().length} tasks assigned to you</p><button onclick="go(2)">${sent()?'Report submitted ✓':'Submit report'}</button></div>`}${ownersList()}
+${isL(me)?'':`<div class="card" onclick="open_(me.id)"><div class="row"><b>Today’s progress</b><b style="text-align:right;font-size:18px">${p}%</b></div>${moodRow(p)}<div class="bar"><i style="width:${p}%"></i></div></div>`}${topStrip()}<h3>Team ranking</h3>${chips(filter,'home')}${rank().map((u,i)=>card(u,i,filter)).join('')}`;if($('tps'))$('tps').scrollLeft=sl}
 let MOODDONE=0;
 function moodRow(p){p=Math.max(0,Math.min(100,+p||0));const h=(p*.95).toFixed(1),tilt=(Math.max(0,(58-p)/58)*24).toFixed(1),cov=(-14+Math.max(0,Math.min(1,(62-p)/62))*14.6).toFixed(2),cap=p<35?'Not great':p<70?'Okay':'Amazing',first=!MOODDONE;MOODDONE=1;
 const eye=(x,sg)=>`<g transform="translate(${x} 57)" style="--sg:${sg}"><g class="ey" ><circle r="11" fill="#fff"/><circle class="pu" r="5.6" fill="#1d0f0b"/><circle class="pu" cx="1.9" cy="-2" r="1.7" fill="#fff"/></g><g clip-path="url(#eyc)"><rect class="lid" x="-20" y="-40" width="40" height="40"/></g></g>`;
 return `<div class="mrow"><small class="mcap">${cap}</small><div class="mwk"><svg class="mood${first?' first':''}${p<30?' ang':''}" viewBox="0 0 100 100" style="--h:${h};--tilt:${tilt};--cov:${cov}"><ellipse cx="50" cy="95" rx="30" ry="4" fill="rgba(0,0,0,.28)"/><g class="mb"><g filter="url(#fur)"><circle cx="50" cy="54" r="40" style="fill:hsl(var(--h),85%,34%)"/><circle cx="47" cy="50" r="33" style="fill:hsl(var(--h),88%,46%)"/><circle cx="50" cy="54" r="38" fill="none" stroke-width="5" stroke-dasharray="1.2 2.2" style="stroke:hsl(var(--h),90%,55%)"/><ellipse cx="40" cy="34" rx="20" ry="12" style="fill:hsl(var(--h),92%,64%)" opacity=".5"/></g>${eye(33,1)}${eye(67,-1)}</g></svg></div></div>`}
 const ARU='<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',ARD='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>';
 function topStrip(){if(!users.length)return '';
-const L=users.map(u=>({u,p:pct(u,'30 days'),t:pct(u,'today'),y:pct1(u,day(1)),on:reps.some(x=>x.uid==u.id&&x.date==day())})).sort((a,b)=>b.p-a.p);
+const L=users.filter(u=>!isL(u)).map(u=>({u,p:pct(u,'30 days'),t:pct(u,'today'),y:pct1(u,day(1)),on:reps.some(x=>x.uid==u.id&&x.date==day())})).sort((a,b)=>b.p-a.p);
 return `<div class="tph"><h3>Top performers</h3><small>Last 30 days</small></div><div class="tps" id="tps">${L.map(({u,p,t,y,on})=>{const up=t>=y&&t>0;return `<div class="tp" onclick="open_('${u.id}')"><div class="tpv ${up?'up':'dn'}"><b>${p}%</b>${up?ARU:ARD}</div><div class="tpa">${img(u)}<span class="dot${on?' on':''}"></span></div><span class="tpn">${esc((u.name||'').split(' ')[0])}</span></div>`}).join('')}</div>`}
 let dr=null,dmv=0;
 addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.tps');if(t&&e.pointerType=='mouse')dr={t,x:e.clientX,s:t.scrollLeft}});
@@ -780,13 +785,14 @@ return summary(u,f,fn)+miss+(r.map(x=>dayCard(u,x)).join('')||'<div class="rc"><
 let hf='30 days';const histHTML=()=>'<h2>My history</h2>'+reportView(me,hf,'histSel(this.value)');
 const histSel=v=>{hf=v;if(cp==1)$('main').innerHTML=histHTML()};
 const ring=(p,v,l,c)=>`<div><div class="ring" style="--p:${p}%;--c:${c}">${v}</div><small>${l}</small></div>`;
-function profile(u){const[a,b]=RANGE[rf],r=reps.filter(x=>x.uid==u.id&&x.date>=day(a)&&x.date<=day(b));
+function profile(u){if(isL(u))return `<div class="pf"><div class="cover"${covSt(u)}></div>${img(u)}<h2>${esc(u.name)}</h2><small>${PN[u.pos]} · Joined ${esc(u.join)}</small><p style="margin:8px 20px;color:#aaa">${esc(u.bio)}</p>${postImg(u)}</div>${info(u)}`;
+const[a,b]=RANGE[rf],r=reps.filter(x=>x.uid==u.id&&x.date>=day(a)&&x.date<=day(b));
 const v=[...Array(28)].map((_,i)=>pct1(u,day(27-i))),dates=[...new Set(reps.filter(x=>x.uid==u.id).map(x=>x.date))];
 const best=v.some(x=>x)?new Date(day(27-v.indexOf(Math.max(...v)))).toLocaleDateString('en',{weekday:'long',timeZone:'UTC'}):'None';
 const tabs=`<div class="tabs">${['Reports','Statistic','About'].map((t,i)=>`<button class="${i==pt?'on':''}" onclick="pt=${i};redraw()">${t}</button>`).join('')}</div>`;
 const stat=`${chips(rf,'rep')}<div class="row" style="text-align:center;margin:14px 0">${ring(pct(u,rf),pct(u,rf)+'%','Performance','#c6f24a')}${ring(Math.min(100,r.length*100/(a-b+1)),r.length,'Reports','#4d7c0f')}${ring(dates.length*100/30,dates.length,'Active days','#8fc31f')}</div>
 <h3>Trend for the last 4 weeks</h3><div class="row mini">${[['Team',u.pos],['Best day',best],['Per week',(v.filter(x=>x).length/4).toFixed(1)]].map(x=>`<div class="card"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div><div class="card heat">${v.map(p=>`<i style="${p?`background:${p>=70?'#4d7c0f':'#a3d92b'}`:''}"></i>`).join('')}</div>`;
-return `<div class="pf"><div class="cover"${covSt(u)}></div>${img(u)}<h2>${esc(u.name)}</h2><small>${TEAMS[u.pos]} · Joined ${esc(u.join)}</small><p style="margin:8px 20px;color:#aaa">${esc(u.bio)}</p>${postImg(u)}</div>${tabs}${pt==0?reportView(u,rf,'rep(this.value)'):pt==1?stat:info(u)}`}
+return `<div class="pf"><div class="cover"${covSt(u)}></div>${img(u)}<h2>${esc(u.name)}</h2><small>${PN[u.pos]} · Joined ${esc(u.join)}</small><p style="margin:8px 20px;color:#aaa">${esc(u.bio)}</p>${postImg(u)}</div>${tabs}${pt==0?reportView(u,rf,'rep(this.value)'):pt==1?stat:info(u)}`}
 function open_(id){cur=users.find(u=>u.id==id);rf='today';pt=1;show(profile(cur))}
 const redraw=()=>{const h=profile(cur);if(tab=='me'&&!$('sheet').style.transform)$('main').innerHTML=h;else $('body').innerHTML=h};
 const rep=f=>{rf=f;redraw()};
@@ -812,15 +818,16 @@ stagger(items(M),dir,90)}
 function renderNow(i){cp=i;mark(i);const M=$('main');tab=['home','','','','','me'][i];scrollTo(0,0);
 if(i==0)home();
 if(i==1)M.innerHTML=histHTML();
-if(i==2&&sent())M.innerHTML=`<h2>Quick report</h2><div class="card done" style="cursor:default"><b>Today’s report is submitted ✓</b><small>Next report opens in</small><b class="cd">${left()}</b><small>Opens daily at 10:00 PM</small></div>`;
+if(i==2&&isL(me))M.innerHTML=`<h2>Quick report</h2><div class="card" style="cursor:default"><b>No report needed</b><small>Your position (${PN[me.pos]}) does not submit daily reports. You can view everyone else’s reports from Home and History.</small></div>`;
+else if(i==2&&sent())M.innerHTML=`<h2>Quick report</h2><div class="card done" style="cursor:default"><b>Today’s report is submitted ✓</b><small>Next report opens in</small><b class="cd">${left()}</b><small>Opens daily at 10:00 PM</small></div>`;
 else if(i==2)M.innerHTML=`<h2>Quick report</h2><div class="card" style="cursor:default">${Object.entries(FIELDS[me.pos]).map(([k,l])=>{const kd=kind(k),tg=tgt(me.pos,k),h=`<small>${l}${tg&&kd=='num'?`<span class="tg">Target ${tg}/day</span>`:tg&&kd=='rate'?`<span class="tg">Target ${tg}/10</span>`:''}</small>`;
 return h+(kd=='yn'?`<select id="f_${k}"><option value="">Select…</option><option>Yes</option><option>No</option></select>`:kd=='rate'?`<select id="f_${k}"><option value="">Select rating…</option>${[...Array(11).keys()].map(n=>`<option>${n}</option>`).join('')}</select>`:`<input id="f_${k}" ${kd=='txt'?'':'type="number" inputmode="decimal" min="0" step="any"'}>`)}).join('')}${myTasks().map(t=>`<small>Task: ${esc(t.title)} — completed?<span class="tg">30% of today</span></small><select id="tk_${t.id}"><option value="">Select…</option><option>Yes</option><option>No</option></select>`).join('')}<div id="links"></div><button class="g" onclick="addLink()">+ Add link</button> <button onclick="submit_(this)">Submit report</button></div>`;
 if(i==3)M.innerHTML='<h2>All reports</h2>'+rank().map((u,n)=>card(u,n,'today')).join('');
-if(i==4)M.innerHTML='<h2>Tasks</h2>'+(tasks.map((t,n)=>t.date==day()&&(t.team==me.pos||t.team=='all')?`<div class="card" onclick="task(${n})"><b>${esc(t.title)}</b><br><small>${esc((t.body||'').slice(0,70))}</small></div>`:'').join('')||'<small>No tasks today.</small>');
+if(i==4)M.innerHTML='<h2>Tasks</h2>'+(tasks.map((t,n)=>!isL(me)&&t.date==day()&&(t.team==me.pos||t.team=='all')?`<div class="card" onclick="task(${n})"><b>${esc(t.title)}</b><br><small>${esc((t.body||'').slice(0,70))}</small></div>`:'').join('')||'<small>No tasks today.</small>');
 if(i==5){cur=me;rf='today';pt=1;M.innerHTML=profile(me)+'<button onclick="edit()">Edit profile</button>'}}
 const task=n=>{const t=tasks[n];show(`<h2>${esc(t.title)}</h2>${/^https:/.test(t.img)?`<img src="${esc(t.img)}" style="width:100%;border-radius:20px">`:''}<p style="white-space:pre-wrap">${esc(t.body)}</p>`)};
 const addLink=()=>$('links').insertAdjacentHTML('beforeend','<input class="ln" type="url" placeholder="https://...">');
-const myTasks=()=>tasks.filter(t=>t.date==day()&&(t.team==me.pos||t.team=='all'));
+const myTasks=()=>tasks.filter(t=>!isL(me)&&t.date==day()&&(t.team==me.pos||t.team=='all'));
 const sent=()=>reps.some(x=>x.uid==me.id&&x.date==day());
 const left=()=>{const n=new Date(),e=new Date(n);e.setHours(22,0,0,0);if(e<=n)e.setDate(e.getDate()+1);const t=Math.ceil((e-n)/1000);return [t/3600,t/60%60,t%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':')};
 const timerBox=()=>`<div class="cdbox"><small>Time left</small><b class="cd">${left()}</b><small>till 10 PM</small></div>`;
@@ -876,13 +883,13 @@ if(n)n.animate([{transform:f(-sg*90*dir),opacity:0},{transform:f(-sg*90*dir),opa
 function cube(first){const c=$('cube');if(!c)return;const hid=!!$('q').value;c.hidden=hid;const t=hints[hi++%4],o=c.lastElementChild,n=document.createElement('span');n.textContent=t;c.appendChild(n);
 if(!o||first===true||hid||RM()){c.querySelectorAll('span').forEach(x=>{if(x!==n)x.remove()});return}
 cubeAnim(o,n,-1,c.offsetHeight||20,'X',700,260)}cube(true);setInterval(cube,3000);
-$('q').oninput=e=>{const q=e.target.value.toLowerCase().trim();$('cube').hidden=!!q;$('sug').innerHTML=q?users.filter(u=>(u.name+' '+TEAMS[u.pos]).toLowerCase().split(' ').some(w=>w.startsWith(q))||u.name.toLowerCase().startsWith(q)).slice(0,6).map(u=>`<div onclick="$('sug').innerHTML='';open_('${u.id}')">${esc(u.name)}</div>`).join(''):''};
+$('q').oninput=e=>{const q=e.target.value.toLowerCase().trim();$('cube').hidden=!!q;$('sug').innerHTML=q?users.filter(u=>(u.name+' '+PN[u.pos]).toLowerCase().split(' ').some(w=>w.startsWith(q))||u.name.toLowerCase().startsWith(q)).slice(0,6).map(u=>`<div onclick="$('sug').innerHTML='';open_('${u.id}')">${esc(u.name)}</div>`).join(''):''};
 
 /* auth */
 const PH={Samsung:'Galaxy A15,Galaxy A35,Galaxy A55,Galaxy M14,Galaxy S24',Xiaomi:'Redmi 13C,Redmi Note 13,Redmi Note 14,Poco X6',Realme:'C55,C67,Narzo 70,12 Pro',Vivo:'Y17s,Y28,V30,T3',Oppo:'A18,A60,Reno 12',Infinix:'Hot 40,Note 40,Smart 8',Tecno:'Spark 20,Camon 30,Pova 6',Apple:'iPhone 11,iPhone 13,iPhone 15,iPhone 16',Others:''};
 const opt=(a,l)=>`<option value="">${l}</option>`+a.map(x=>`<option>${x}</option>`).join('');
 const inp=(id,p,t='text')=>t=='date'?`<input id="${id}" type="date" aria-label="${p}">`:`<div class="fi fl"><input id="${id}" type="${t}" placeholder=" "><label for="${id}">${p}</label><u></u></div>`,sel=(id,a,l,x='')=>`<select id="${id}" ${x}>${opt(a,l)}</select>`;
-const STEPS=[()=>inp('name','Full name')+'<small>Date of birth</small>'+inp('dob','Date of birth','date')+`<select id="pos"><option value="">Position</option>${Object.entries(TEAMS).map(([k,v])=>`<option value="${k}">${v}</option>`)}</select>`,
+const STEPS=[()=>inp('name','Full name')+'<small>Date of birth</small>'+inp('dob','Date of birth','date')+`<select id="pos">${posOpts()}</select>`,
 ()=>'<small>When did you join as an MVBD admin?</small>'+inp('join','Join date','date')+'<textarea id="bio" placeholder="Bio"></textarea>',
 ()=>sel('brand',Object.keys(PH),'Phone brand','onchange="models()"')+'<div id="mw"></div>',
 ()=>sel('ram',['2GB','3GB','4GB','6GB','8GB','12GB','16GB'],'RAM')+sel('rom',['32GB','64GB','128GB','256GB','512GB','1TB'],'ROM'),
@@ -899,16 +906,19 @@ const r=old.getBoundingClientRect();if(!r.width){old.replaceWith(nw);return}
 old.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));old.inert=true;
 old.style.cssText+=`;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;margin:0;z-index:3;pointer-events:none;animation:none`;
 old.style.zIndex=6;old.before(nw);fadeOut(old,170);nw.animate([{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:420,delay:60,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});stagger([...nw.querySelector('.lgf').children],dir,110)};
-const login=()=>(AR=-1,wrap(`<h2>Welcome back</h2><p class="sub">Sign in to continue</p>${inp('email','Email','email')}${inp('pw','Password','password')}<button class="g" onclick="pw.type=pw.type=='password'?'text':'password'">Show password</button><button class="g" onclick="forgot()">Forgot password?</button><button onclick="doLogin(this)">Login</button><button class="g" onclick="st=0;data={};authPush(0);step()">Don't have an account? Sign up</button>`));
+const login=()=>(AR=-1,wrap(`<h2>Welcome back</h2><p class="sub">Sign in to continue</p>${inp('email','Email','email')}${inp('pw','Password','password')}<button class="g" onclick="pw.type=pw.type=='password'?'text':'password'">Show password</button><button class="g" onclick="forgot()">Forgot password?</button><button onclick="doLogin(this)">Login</button><button class="g" onclick="st=0;data={};authPush(0);step();refreshTaken()">Don't have an account? Sign up</button>`));
 const step0=()=>(AR=st,wrap(`<h2>Create your account</h2><div class="card"><b>Step ${st+1} of 6</b><div class="bar"><i style="width:${(st+1)*100/6}%"></i></div></div>${STEPS[st]()}<button onclick="next(this)">${st<5?'Next':'Sign up'}</button><button class="g" onclick="history.state&&history.state.a>=0?history.back():login()">Back</button>`));
 const doLogin=b=>{b.classList.add('load');A.signInWithEmailAndPassword($('email').value,$('pw').value).catch(e=>{b.classList.remove('load');alert(e.message)})};
 const forgot=()=>$('email').value?A.sendPasswordResetEmail($('email').value).then(()=>alert('Reset link sent')).catch(e=>alert(e.message)):alert('Enter your email first');
 async function next(btn){for(const e of $('auth').querySelectorAll('input,select,textarea')){if(!e.value.trim())return alert('All fields are required');data[e.id]=e.value.trim()}
+if(st==0&&LEAD[data.pos]&&TAKEN.includes(data.pos)){fillPos();return alert('This position is already taken. Please choose another one.')}
 if(st<5){st++;authPush(st);return step()}
 btn.disabled=busy=true;btn.classList.add('load');const{email,pw,brand2,...p}=data;if(brand2)p.brand=brand2;
-try{const c=A.currentUser||(await A.createUserWithEmailAndPassword(email,pw)).user;await D.collection('users').doc(c.uid).set({...p,email,photo:'',created:day()});busy=false;enter()}catch(e){busy=false;btn.disabled=false;btn.classList.remove('load');alert(e.message)}}
+let c,made=false;try{c=A.currentUser;if(!c){c=(await A.createUserWithEmailAndPassword(email,pw)).user;made=true}
+if(LEAD[p.pos]){const q=await D.collection('users').where('pos','==',p.pos).get({source:'server'});if(q.docs.some(d=>d.id!=c.uid)){TAKEN.push(p.pos);if(made)await c.delete().catch(()=>{});const x=Error('This position was just taken by someone else. Please choose another position.');x.taken=1;throw x}}
+await D.collection('users').doc(c.uid).set({...p,email,photo:'',created:day()});busy=false;enter()}catch(e){busy=false;btn.disabled=false;btn.classList.remove('load');alert(e.message);if(e.taken){st=0;data={};step()}}}
 async function enter(){try{await load();me=users.find(u=>u.id==A.currentUser.uid)}catch(e){return alert(e.message)}
-if(!me){login();$('auth').hidden=false;st=0;return step()}$('auth').hidden=true;$('app').hidden=false;$('app').inert=$('nav').inert=false;try{localStorage.mvbdIn=1}catch(_){}cp=0;{const s=history.state||{},d=typeof s.a=='number'?s.a+1:0;if(d>0){pend=1;history.go(-d)}else history.replaceState({p:0},'')}home();mark(0);fx()}
+if(!me){login();$('auth').hidden=false;st=0;refreshTaken();return step()}$('auth').hidden=true;$('app').hidden=false;$('app').inert=$('nav').inert=false;try{localStorage.mvbdIn=1}catch(_){}cp=0;{const s=history.state||{},d=typeof s.a=='number'?s.a+1:0;if(d>0){pend=1;history.go(-d)}else history.replaceState({p:0},'')}home();mark(0);fx()}
 const authPush=k=>history.pushState({a:k},'');
 function refill(){if(data.brand&&$('brand')){$('brand').value=data.brand;models()}for(const k in data){const e=$(k);if(e&&k!='brand')e.value=data[k]}}
 const step=()=>{step0();refill()};
