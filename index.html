@@ -847,7 +847,11 @@ return `<div class="rc"><div class="rh"><span class="hi">${ic('ana')}</span><div
 function reportView(u,f,fn){const[a,b]=RANGE[f],r=reps.filter(x=>x.uid==u.id&&x.date>=day(a)&&x.date<=day(b)).sort((p,q)=>q.at-p.at);
 const miss=taskDays(u,a,b).filter(o=>o.i>0&&!o.x&&(!u.created||o.d>=u.created)).map(o=>`<div class="rc"><div class="rh"><span class="hi">${ic('x')}</span><div class="rt"><b>${fmtD(o.d)}</b><small>No report submitted</small></div></div>${o.L.map(t=>taskRow(t.title,false,o.L.length)).join('')}</div>`).join('');
 return summary(u,f,fn)+miss+(r.map(x=>dayCard(u,x)).join('')||'<div class="rc"><p class="mv" style="color:var(--mu);padding-bottom:10px">No reports for this period.</p></div>')}
-let hf='30 days';const histHTML=()=>(loadHist(me),'<h2>My history</h2><div id="cal" class="calw">'+calHTML(me)+'</div>'+reportView(me,hf,'histSel(this.value)'));
+let hf='30 days';
+function leadHistHTML(){return '<h2>Employee history</h2>'+chips(hf,'histSel')+Object.keys(TEAMS).map(k=>{const L=users.filter(u=>u.pos==k);if(!L.length)return'';
+const sorted=L.slice().sort((a,b)=>pct(b,hf)-pct(a,hf));
+return `<h3>${esc(TEAMS[k])}</h3>`+sorted.map((u,i)=>card(u,i,hf)).join('')}).join('')||'<small>No team members yet.</small>'}
+const histHTML=()=>isL(me)?leadHistHTML():(loadHist(me),'<h2>My history</h2><div id="cal" class="calw">'+calHTML(me)+'</div>'+reportView(me,hf,'histSel(this.value)'));
 const histSel=v=>{hf=v;if(cp==1)$('main').innerHTML=histHTML()};
 const ring=(p,v,l,c)=>`<div><div class="ring" style="--p:${p}%;--c:${c}">${v}</div><small>${l}</small></div>`;
 function profile(u){loadHist(u);if(isL(u))return `<div class="pf"><div class="cover"${covSt(u)}></div>${img(u)}<h2>${esc(u.name)}</h2><small>${PN[u.pos]} · Joined ${esc(u.join)}</small><p style="margin:8px 20px;color:#aaa">${esc(u.bio)}</p>${postImg(u)}</div>${info(u)}`;
@@ -874,14 +878,17 @@ function render(i){const prev=cp;if(i===prev||$('app').hidden||RM()||!$('main').
 function renderNow(i){setBg(PGK(i));setTimeout(lqUpd,0);document.querySelectorAll('body>main').forEach(x=>x.remove());cp=i;mark(i);const M=$('main');tab=['home','','','','','me'][i];scrollTo(0,0);
 if(i==0)home();
 if(i==1)M.innerHTML=histHTML();
-if(i==2&&isL(me))M.innerHTML=`<h2>Quick report</h2><div class="card" style="cursor:default"><b>No report needed</b><small>Your position (${PN[me.pos]}) does not submit daily reports. You can view everyone else’s reports from Home and History.</small></div>`;
+if(i==2&&isL(me))M.innerHTML='<h2>Team submissions</h2>'+leadReportHTML();
 else if(i==2&&sent())M.innerHTML=`<h2>Quick report</h2><div class="card done" style="cursor:default"><b>Today’s report is submitted ✓</b><small>Next report opens in</small><b class="cd">${left()}</b><small>New day starts at 12:00 AM</small></div>`;
 else if(i==2)M.innerHTML=`<h2>Quick report</h2>${lqHTML()}<div class="card" style="cursor:default">${Object.entries(FIELDS[me.pos]).map(([k,l])=>{const kd=kind(k),tg=tgt(me.pos,k),h=`<small>${l}${tg&&kd=='num'?`<span class="tg">Target ${tg}/day</span>`:tg&&kd=='rate'?`<span class="tg">Target ${tg}/10</span>`:''}</small>`;
 return h+(kd=='yn'?`<select id="f_${k}"><option value="">Select…</option><option>Yes</option><option>No</option></select>`:kd=='rate'?`<select id="f_${k}"><option value="">Select rating…</option>${[...Array(11).keys()].map(n=>`<option>${n}</option>`).join('')}</select>`:`<input id="f_${k}" ${kd=='txt'?'':'type="number" inputmode="decimal" min="0" step="any"'}>`)}).join('')}${myTasks().map(t=>`<small>Task: ${esc(t.title)} — completed?<span class="tg">30% of today</span></small><select id="tk_${t.id}"><option value="">Select…</option><option>Yes</option><option>No</option></select>`).join('')}<div id="links"></div><button class="g" onclick="addLink()">+ Add link</button> <button onclick="submit_(this)">Submit report</button></div>`;
 if(i==3)M.innerHTML='<h2>All reports</h2>'+rank().map((u,n)=>card(u,n,'today')).join('');
-if(i==4)M.innerHTML='<h2>Tasks</h2>'+(tasks.map((t,n)=>!isL(me)&&t.date==day()&&(t.team==me.pos||t.team=='all')?`<div class="card" onclick="task(${n})"><b>${esc(t.title)}</b><br><small>${esc((t.body||'').slice(0,70))}</small></div>`:'').join('')||'<small>No tasks today.</small>');
+if(i==4)M.innerHTML='<h2>Tasks</h2>'+(isL(me)?leadTasksHTML():(tasks.map((t,n)=>t.date==day()&&(t.team==me.pos||t.team=='all')?`<div class="card" onclick="task(${n})"><b>${esc(t.title)}</b><br><small>${esc((t.body||'').slice(0,70))}</small></div>`:'').join('')||'<small>No tasks today.</small>'));
 if(i==5){cur=me;rf='today';pt=1;M.innerHTML=profile(me)+'<button onclick="edit()">Edit profile</button>'}}
 const task=n=>{const t=tasks[n];show(`<h2>${esc(t.title)}</h2>${/^https:/.test(t.img)?`<img src="${esc(t.img)}" style="width:100%;border-radius:20px">`:''}<p style="white-space:pre-wrap">${esc(t.body)}</p>`)};
+function leadTasksHTML(){const today=day(),L=tasks.filter(t=>t.date==today);if(!L.length)return'<small>No tasks today.</small>';
+return [...Object.keys(TEAMS),'all'].map(k=>{const G=L.filter(t=>t.team==k);if(!G.length)return'';
+return `<h3>${esc(k=='all'?'All teams':TEAMS[k])}</h3>`+G.map(t=>`<div class="card" onclick="task(${tasks.indexOf(t)})"><b>${esc(t.title)}</b><br><small>${esc((t.body||'').slice(0,70))}</small></div>`).join('')}).join('')||'<small>No tasks today.</small>'}
 const addLink=()=>$('links').insertAdjacentHTML('beforeend','<input class="ln" type="url" placeholder="https://...">');
 const lqNodes=()=>[...Object.entries(FIELDS[me.pos]||{}).map(([k,l])=>({id:'f_'+k,l})),...myTasks().map(t=>({id:'tk_'+t.id,l:'Task'}))];
 const lqHTML=()=>{const N=lqNodes();return `<div class="lqc" id="lq" data-n="${N.length}"><div class="lqh"><h3 id="lqt">Let’s get started!</h3><b id="lqp">0%</b></div><small id="lqs">Fill in every field to complete today’s report</small><div class="lqtrack"><div class="lqfill" id="lqfill"><i class="w1"></i><i class="w2"></i><i class="bb"></i></div><div class="lqdots" style="grid-template-columns:repeat(${N.length},1fr)">${N.map((n,i)=>`<span class="lqdot" data-id="${n.id}"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><u>${i+1}</u></span>`).join('')}</div></div><div class="lqls" style="grid-template-columns:repeat(${N.length},1fr)">${N.map(n=>`<small>${esc(n.l)}</small>`).join('')}</div><div class="lqtip">＋ Tip: fill in every field and submit before 12:00 AM</div></div>`};
@@ -891,6 +898,10 @@ const p=N.length?Math.round(k*100/N.length):0;$('lqfill').style.width=(k==0?0:k=
 $('lqt').textContent=k==0?'Let’s get started!':k==N.length?'Ready to submit!':k*2<N.length?'Keep going!':'You’re almost there!';q.classList.toggle('full',k==N.length&&k>0)}
 addEventListener('input',lqUpd);addEventListener('change',lqUpd);
 const myTasks=()=>tasks.filter(t=>!isL(me)&&t.date==day()&&(t.team==me.pos||t.team=='all'));
+function leadReportHTML(){const today=day();
+return Object.keys(TEAMS).map(k=>{const L=users.filter(u=>u.pos==k);if(!L.length)return'';
+const on=L.filter(u=>reps.some(x=>x.uid==u.id&&x.date==today)).length,sorted=L.slice().sort((a,b)=>pct(b,'today')-pct(a,'today'));
+return `<h3>${esc(TEAMS[k])}</h3><div class="card" style="cursor:default"><div class="row"><b>Submitted today</b><b>${on} / ${L.length}</b></div></div>`+sorted.map((u,i)=>card(u,i,'today')).join('')}).join('')||'<small>No team members yet.</small>'}
 const sent=()=>reps.some(x=>x.uid==me.id&&x.date==day());
 const left=()=>{const n=new Date(),e=new Date(n);e.setHours(24,0,0,0);const t=Math.ceil((e-n)/1000);return [t/3600,t/60%60,t%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':')};
 const timerBox=()=>`<div class="cdbox"><small>Time left</small><b class="cd">${left()}</b><small>till 12 AM</small></div>`;
