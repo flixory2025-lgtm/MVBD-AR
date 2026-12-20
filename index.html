@@ -898,10 +898,12 @@ const p=N.length?Math.round(k*100/N.length):0;$('lqfill').style.width=(k==0?0:k=
 $('lqt').textContent=k==0?'Let’s get started!':k==N.length?'Ready to submit!':k*2<N.length?'Keep going!':'You’re almost there!';q.classList.toggle('full',k==N.length&&k>0)}
 addEventListener('input',lqUpd);addEventListener('change',lqUpd);
 const myTasks=()=>tasks.filter(t=>!isL(me)&&t.date==day()&&(t.team==me.pos||t.team=='all'));
+function fieldPreview(t){return Object.keys(FIELDS[t]).map((k,i)=>{const l=FIELDS[t][k],kd=kind(k),tg=tgt(t,k),
+sub=kd=='yn'?'Yes / No answer':kd=='rate'?'Rating 0-10'+(tg?` · target ${tg}/10`:''):kd=='txt'?'Text answer':'Number answer'+(tg?` · target ${tg}/day`:'');
+return `<div class="mr">${mico(k,i)}<div class="mb"><div class="mt"><span>${esc(l)}</span></div><p class="mv" style="margin-top:2px">${sub}</p></div></div>`}).join('')}
 function leadReportHTML(){const today=day();
-return Object.keys(TEAMS).map(k=>{const L=users.filter(u=>u.pos==k);if(!L.length)return'';
-const on=L.filter(u=>reps.some(x=>x.uid==u.id&&x.date==today)).length,sorted=L.slice().sort((a,b)=>pct(b,'today')-pct(a,'today'));
-return `<h3>${esc(TEAMS[k])}</h3><div class="card" style="cursor:default"><div class="row"><b>Submitted today</b><b>${on} / ${L.length}</b></div></div>`+sorted.map((u,i)=>card(u,i,'today')).join('')}).join('')||'<small>No team members yet.</small>'}
+return Object.keys(TEAMS).map(k=>{const L=users.filter(u=>u.pos==k),on=L.filter(u=>reps.some(x=>x.uid==u.id&&x.date==today)).length;
+return `<h3>${esc(TEAMS[k])}</h3><div class="rc"><div class="rh"><span class="hi">${ic('ana')}</span><div class="rt"><b>Submission page preview</b><small>Fields &amp; daily targets · ${L.length} member${L.length==1?'':'s'} · ${on} submitted today</small></div></div>${fieldPreview(k)}</div>`}).join('')}
 const sent=()=>reps.some(x=>x.uid==me.id&&x.date==day());
 const left=()=>{const n=new Date(),e=new Date(n);e.setHours(24,0,0,0);const t=Math.ceil((e-n)/1000);return [t/3600,t/60%60,t%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':')};
 const timerBox=()=>`<div class="cdbox"><small>Time left</small><b class="cd">${left()}</b><small>till 12 AM</small></div>`;
