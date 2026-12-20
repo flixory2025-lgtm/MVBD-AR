@@ -665,22 +665,22 @@ let TAKEN=[],TK_AT=0;
 const posOpts=()=>`<option value="">Position</option><optgroup label="Teams">${Object.entries(TEAMS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</optgroup>`+(Object.keys(LEAD).filter(k=>!TAKEN.includes(k)).length?`<optgroup label="Leadership (only one person each)">${Object.entries(LEAD).filter(([k])=>!TAKEN.includes(k)).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</optgroup>`:'');
 const fillPos=()=>{const e=$('pos');if(!e)return;const v=e.value;e.innerHTML=posOpts();e.value=[...e.options].some(o=>o.value==v)?v:''};
 function refreshTaken(){if(Date.now()-TK_AT<8000)return;TK_AT=Date.now();D.collection('users').get({source:'server'}).then(q=>{TAKEN=q.docs.map(d=>d.data().pos).filter(p=>LEAD[p]);fillPos()}).catch(()=>{})}
-const FIELDS={page:{posts:'Posts today',followers:'New followers/members',eng:'Likes + comments + shares',mins:'Page update/settings (minutes)',updates:'What was updated on the page?'},
-provider:{movies:'Movies uploaded',series:'Series uploaded',source:'Download source',dl:'Movies downloaded'},
-web:{uploads:'Movies uploaded to mini app',projects:'Number of projects worked on',names:'Project names',hours:'Hours spent',failed:'Failed attempts'},
-support:{visits:'Places visited',where:'Where did you visit?',people:'People supported',success:'Successful results',fail:'Failed results'},
-planning:{plans:'Plans made',research:'Research completed?',errors:'Errors checked?',rating:'Build rating (0-10)',hours:'Work time (hours)'}};
-const TEXT=['updates','source','names','where','success','fail','research','errors'];
+const DEFAULT_FIELDS={page:{posts:{label:'Posts today',kind:'num'},followers:{label:'New followers/members',kind:'num'},eng:{label:'Likes + comments + shares',kind:'num'},mins:{label:'Page update/settings (minutes)',kind:'num'},updates:{label:'What was updated on the page?',kind:'txt'}},
+provider:{movies:{label:'Movies uploaded',kind:'num'},series:{label:'Series uploaded',kind:'num'},source:{label:'Download source',kind:'txt'},dl:{label:'Movies downloaded',kind:'num'}},
+web:{uploads:{label:'Movies uploaded to mini app',kind:'num'},projects:{label:'Number of projects worked on',kind:'num'},names:{label:'Project names',kind:'txt'},hours:{label:'Hours spent',kind:'num'},failed:{label:'Failed attempts',kind:'num'}},
+support:{visits:{label:'Places visited',kind:'num'},where:{label:'Where did you visit?',kind:'txt'},people:{label:'People supported',kind:'num'},success:{label:'Successful results',kind:'txt'},fail:{label:'Failed results',kind:'txt'}},
+planning:{plans:{label:'Plans made',kind:'num'},research:{label:'Research completed?',kind:'yn'},errors:{label:'Errors checked?',kind:'yn'},rating:{label:'Build rating (0-10)',kind:'rate'},hours:{label:'Work time (hours)',kind:'num'}}};
+let FD={},FIELDS={...DEFAULT_FIELDS};
+function rebuildFields(){FIELDS={};for(const t in DEFAULT_FIELDS){const a=FD[t];FIELDS[t]=a&&a.length?Object.fromEntries(a.map(f=>[f.key,{label:f.label,kind:f.kind}])):DEFAULT_FIELDS[t]}}
 let me,users=[],reps=[],adj=[],tasks=[],filter='today';
 const RANGE={today:[0,0],yesterday:[1,1],'7 days':[6,0],'30 days':[29,0]};
 
-/* metric kinds and admin-set daily targets */
-const KIND={errors:'yn',research:'yn',rating:'rate'};
-const kind=k=>KIND[k]||(TEXT.includes(k)?'txt':'num');
+/* metric kinds (per team+field, since admin-added fields may reuse a key across teams) and admin-set daily targets */
+const kind=(t,k)=>(FIELDS[t]&&FIELDS[t][k]&&FIELDS[t][k].kind)||'num';
 const DEF={page:{posts:10,followers:20,eng:20,mins:5},provider:{movies:10,series:5},web:{projects:1,hours:1},support:{people:30},planning:{plans:3,errors:1,rating:10}};
 let TG={},OW={};
 const tgt=(team,k,d=day())=>{const a=Array.isArray(TG[team])?TG[team]:[];let v=null;for(const e of a)if(e.from<=d)v=e.v;const x=v&&v[k]!=null?+v[k]:(DEF[team]||{})[k];return x>0?x:0};
-function metricScore(k,team,r,ds){const kd=kind(k);if(kd=='txt')return null;const tds=ds.filter(d=>tgt(team,k,d));if(!tds.length)return null;const rr=r.filter(x=>tds.includes(x.date));
+function metricScore(k,team,r,ds){const kd=kind(team,k);if(kd=='txt')return null;const tds=ds.filter(d=>tgt(team,k,d));if(!tds.length)return null;const rr=r.filter(x=>tds.includes(x.date));
 if(kd=='yn')return Math.min(1,new Set(rr.filter(x=>/^y/i.test(x.d[k]||'')).map(x=>x.date)).size/tds.length);
 const T=tds.reduce((a,d)=>a+tgt(team,k,d),0),q=rr.reduce((a,x)=>a+(kd=='rate'?Math.min(10,+x.d[k]||0):(+x.d[k]||0)),0);return Math.min(1,q/T)}
 const tasksOn=(u,d)=>{const x=reps.find(r=>r.uid==u.id&&r.date==d);return tasks.filter(t=>t.date==d&&(t.team==u.pos||t.team=='all')&&(!x||x.at>=t.at||(x.task&&x.task[t.id])))};
@@ -794,7 +794,7 @@ function ownersList(){const L=Object.keys(OROLE).map((k,i)=>({k,i,...(OW[k]||{})
 return `<div class="ows">${L.map((o,n)=>`<div class="ow" onclick="openOw('${o.k}')" style="cursor:pointer"><div class="rk r${n<3?n+1:0}">${n<3?CROWN:''}<b>${n+1}</b></div><img class="av" src="${esc(okUrl(o.photo)?o.photo:DEFAV)}" alt=""><div class="owt"><span class="owr">${esc(OROLE[o.k])}</span><b>${esc(o.name)}</b>${o.duty?`<span class="owd">${esc(o.duty)}</span>`:''}</div><div class="owp">${o.p}%</div></div>`).join('')}</div>`}
 let subs=[],ready;
 function load(){return ready||(ready=new Promise((ok,no)=>{const got=new Set;const watch=(n,q,set)=>subs.push(q.onSnapshot({includeMetadataChanges:true},s=>{if(got.has(n)&&!s.docChanges().length)return;set(s.docs.map(d=>({id:d.id,...d.data()})));me=users.find(u=>u.id==A.currentUser?.uid);if(!got.has(n)&&s.metadata.fromCache&&(n==1?!me:s.empty))return;got.add(n);if(got.size==4){ok();if(me&&tab=='home'&&!$('app').hidden){const y=scrollY;home();scrollTo(0,y)}}},no));
-watch(1,D.collection('users'),x=>users=x);watch(2,D.collection('reports').where('date','>=',day(29)),x=>reps=x);watch(3,D.collection('adjust').where('date','>=',day(29)),x=>{const c=x.find(d=>d.id=='cfg_targets');TG=c&&c.t||{};const ow=x.find(d=>d.id=='cfg_owners');OW=ow&&ow.owners||{};{const g=x.find(d=>d.id=='cfg_bg');BG=g&&g.bg||{};try{localStorage.mvbdBg=JSON.stringify(BG)}catch(_){}setBg(BGK||'home')}NT=x.filter(d=>/^ntf_/.test(d.id));adj=x.filter(d=>!/^(cfg|ntf)_/.test(d.id));try{updBell()}catch(_){}});watch(4,D.collection('tasks'),x=>tasks=x)}))}
+watch(1,D.collection('users'),x=>users=x);watch(2,D.collection('reports').where('date','>=',day(29)),x=>reps=x);watch(3,D.collection('adjust').where('date','>=',day(29)),x=>{const c=x.find(d=>d.id=='cfg_targets');TG=c&&c.t||{};const fd=x.find(d=>d.id=='cfg_fields');FD=fd&&fd.f||{};rebuildFields();const ow=x.find(d=>d.id=='cfg_owners');OW=ow&&ow.owners||{};{const g=x.find(d=>d.id=='cfg_bg');BG=g&&g.bg||{};try{localStorage.mvbdBg=JSON.stringify(BG)}catch(_){}setBg(BGK||'home')}NT=x.filter(d=>/^ntf_/.test(d.id));adj=x.filter(d=>!/^(cfg|ntf)_/.test(d.id));try{updBell()}catch(_){}});watch(4,D.collection('tasks'),x=>tasks=x)}))}
 
 /* sheet and side */
 const sheet=$('sheet');let sy,dy;
@@ -819,8 +819,8 @@ const RLAB={today:'Today',yesterday:'Yesterday','7 days':'Last 7 days','30 days'
 const rsel=(f,fn)=>`<select class="ds" onchange="${fn}">${['today','yesterday','7 days','30 days'].map(k=>`<option value="${k}"${k==f?' selected':''}>${RLAB[k]}</option>`).join('')}</select>`;
 const fmtD=d=>new Date(d+'T00:00:00').toLocaleDateString('en',{weekday:'short',day:'numeric',month:'short'});
 const mico=(k,i)=>`<div class="mi" style="--c:${COL[i%COL.length]}">${ic(FICON[k]||'ana')}</div>`;
-const brow=(t,k,val,sub,sc,i)=>{const p=Math.round(sc*100);return `<div class="mr">${mico(k,i)}<div class="mb"><div class="mt"><span>${esc(FIELDS[t][k]||k)}</span><b>${esc(val)}<small>${sub}</small></b></div><div class="mbar"><i style="width:${p}%;--c:${COL[i%COL.length]}"></i></div></div><span class="mp">${p}%</span></div>`};
-function mrow(t,k,v,i,d){const kd=kind(k),lab=esc(FIELDS[t][k]||k),tg=tgt(t,k,d);
+const brow=(t,k,val,sub,sc,i)=>{const p=Math.round(sc*100);return `<div class="mr">${mico(k,i)}<div class="mb"><div class="mt"><span>${esc((FIELDS[t][k]||{}).label||k)}</span><b>${esc(val)}<small>${sub}</small></b></div><div class="mbar"><i style="width:${p}%;--c:${COL[i%COL.length]}"></i></div></div><span class="mp">${p}%</span></div>`};
+function mrow(t,k,v,i,d){const kd=kind(t,k),lab=esc((FIELDS[t][k]||{}).label||k),tg=tgt(t,k,d);
 if(kd=='yn'&&/^[yn]/i.test(v)){const y=/^y/i.test(v);return `<div class="mr">${mico(k,i)}<div class="mb"><div class="mt"><span>${lab}</span></div></div><span class="yn ${y?'y':'n'}">${y?'Yes':'No'}</span></div>`}
 if(kd=='txt'||kd=='yn')return `<div class="mr tx">${mico(k,i)}<div class="mb"><div class="mt"><span>${lab}</span></div><p class="mv">${esc(v)}</p></div></div>`;
 if(tg)return brow(t,k,v,' / '+tg,Math.min(1,(+v||0)/tg),i);
@@ -834,7 +834,7 @@ const ls=(x.links||[]).length?`<div class="mr tx"><div class="mi" style="--c:#5f
 return `<div class="rc"><div class="rh"><span class="hi">${ic('ana')}</span><div class="rt"><b>${fmtD(x.date)}</b><small>Submitted ${tm}</small></div><span class="dp">${pct1(u,x.date)}%</span></div>${rows}${tk}${ls}</div>`}
 function summary(u,f,fn){const[a,b]=RANGE[f],t=u.pos,F=FIELDS[t],ds=[];for(let i=b;i<=a;i++)ds.push(day(i));
 const r=reps.filter(x=>x.uid==u.id&&x.date>=day(a)&&x.date<=day(b)),ov=pct(u,f);
-const rows=Object.keys(F).filter(k=>kind(k)!='txt'&&ds.some(d=>tgt(t,k,d))).map((k,i)=>{const kd=kind(k),tds=ds.filter(d=>tgt(t,k,d)),rr=r.filter(x=>tds.includes(x.date)),sc=metricScore(k,t,r,ds)||0,T=tds.reduce((q,d)=>q+tgt(t,k,d),0);let val,sub;
+const rows=Object.keys(F).filter(k=>kind(t,k)!='txt'&&ds.some(d=>tgt(t,k,d))).map((k,i)=>{const kd=kind(t,k),tds=ds.filter(d=>tgt(t,k,d)),rr=r.filter(x=>tds.includes(x.date)),sc=metricScore(k,t,r,ds)||0,T=tds.reduce((q,d)=>q+tgt(t,k,d),0);let val,sub;
 if(kd=='yn'){val=new Set(rr.filter(x=>/^y/i.test(x.d[k]||'')).map(x=>x.date)).size;sub=' / '+tds.length+' day'+(tds.length>1?'s':'')}
 else if(kd=='rate'){val=(rr.reduce((q,x)=>q+Math.min(10,+x.d[k]||0),0)/tds.length).toFixed(1);sub=' avg / '+Math.round(T/tds.length*10)/10}
 else{val=Math.round(rr.reduce((q,x)=>q+(+x.d[k]||0),0)*10)/10;sub=' / '+Math.round(T*10)/10}
@@ -880,7 +880,7 @@ if(i==0)home();
 if(i==1)M.innerHTML=histHTML();
 if(i==2&&isL(me))M.innerHTML='<h2>Team submissions</h2>'+leadReportHTML();
 else if(i==2&&sent())M.innerHTML=`<h2>Quick report</h2><div class="card done" style="cursor:default"><b>Today’s report is submitted ✓</b><small>Next report opens in</small><b class="cd">${left()}</b><small>New day starts at 12:00 AM</small></div>`;
-else if(i==2)M.innerHTML=`<h2>Quick report</h2>${lqHTML()}<div class="card" style="cursor:default">${Object.entries(FIELDS[me.pos]).map(([k,l])=>{const kd=kind(k),tg=tgt(me.pos,k),h=`<small>${l}${tg&&kd=='num'?`<span class="tg">Target ${tg}/day</span>`:tg&&kd=='rate'?`<span class="tg">Target ${tg}/10</span>`:''}</small>`;
+else if(i==2)M.innerHTML=`<h2>Quick report</h2>${lqHTML()}<div class="card" style="cursor:default">${Object.entries(FIELDS[me.pos]).map(([k,f])=>{const l=f.label,kd=f.kind,tg=tgt(me.pos,k),h=`<small>${l}${tg&&kd=='num'?`<span class="tg">Target ${tg}/day</span>`:tg&&kd=='rate'?`<span class="tg">Target ${tg}/10</span>`:''}</small>`;
 return h+(kd=='yn'?`<select id="f_${k}"><option value="">Select…</option><option>Yes</option><option>No</option></select>`:kd=='rate'?`<select id="f_${k}"><option value="">Select rating…</option>${[...Array(11).keys()].map(n=>`<option>${n}</option>`).join('')}</select>`:`<input id="f_${k}" ${kd=='txt'?'':'type="number" inputmode="decimal" min="0" step="any"'}>`)}).join('')}${myTasks().map(t=>`<small>Task: ${esc(t.title)} — completed?<span class="tg">30% of today</span></small><select id="tk_${t.id}"><option value="">Select…</option><option>Yes</option><option>No</option></select>`).join('')}<div id="links"></div><button class="g" onclick="addLink()">+ Add link</button> <button onclick="submit_(this)">Submit report</button></div>`;
 if(i==3)M.innerHTML='<h2>All reports</h2>'+rank().map((u,n)=>card(u,n,'today')).join('');
 if(i==4)M.innerHTML='<h2>Tasks</h2>'+(isL(me)?leadTasksHTML():(tasks.map((t,n)=>t.date==day()&&(t.team==me.pos||t.team=='all')?`<div class="card" onclick="task(${n})"><b>${esc(t.title)}</b><br><small>${esc((t.body||'').slice(0,70))}</small></div>`:'').join('')||'<small>No tasks today.</small>'));
@@ -890,7 +890,7 @@ function leadTasksHTML(){const today=day(),L=tasks.filter(t=>t.date==today);if(!
 return [...Object.keys(TEAMS),'all'].map(k=>{const G=L.filter(t=>t.team==k);if(!G.length)return'';
 return `<h3>${esc(k=='all'?'All teams':TEAMS[k])}</h3>`+G.map(t=>`<div class="card" onclick="task(${tasks.indexOf(t)})"><b>${esc(t.title)}</b><br><small>${esc((t.body||'').slice(0,70))}</small></div>`).join('')}).join('')||'<small>No tasks today.</small>'}
 const addLink=()=>$('links').insertAdjacentHTML('beforeend','<input class="ln" type="url" placeholder="https://...">');
-const lqNodes=()=>[...Object.entries(FIELDS[me.pos]||{}).map(([k,l])=>({id:'f_'+k,l})),...myTasks().map(t=>({id:'tk_'+t.id,l:'Task'}))];
+const lqNodes=()=>[...Object.entries(FIELDS[me.pos]||{}).map(([k,f])=>({id:'f_'+k,l:f.label})),...myTasks().map(t=>({id:'tk_'+t.id,l:'Task'}))];
 const lqHTML=()=>{const N=lqNodes();return `<div class="lqc" id="lq" data-n="${N.length}"><div class="lqh"><h3 id="lqt">Let’s get started!</h3><b id="lqp">0%</b></div><small id="lqs">Fill in every field to complete today’s report</small><div class="lqtrack"><div class="lqfill" id="lqfill"><i class="w1"></i><i class="w2"></i><i class="bb"></i></div><div class="lqdots" style="grid-template-columns:repeat(${N.length},1fr)">${N.map((n,i)=>`<span class="lqdot" data-id="${n.id}"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><u>${i+1}</u></span>`).join('')}</div></div><div class="lqls" style="grid-template-columns:repeat(${N.length},1fr)">${N.map(n=>`<small>${esc(n.l)}</small>`).join('')}</div><div class="lqtip">＋ Tip: fill in every field and submit before 12:00 AM</div></div>`};
 function lqUpd(){const q=$('lq');if(!q)return;const N=lqNodes();let k=0;N.forEach((n,i)=>{const e=$(n.id),ok=!!(e&&e.value.trim()),d=q.querySelector(`[data-id="${n.id}"]`);if(ok)k++;if(d)d.classList.toggle('done',ok)});
 const first=N.findIndex(n=>!($(n.id)&&$(n.id).value.trim()));q.querySelectorAll('.lqdot').forEach((d,i)=>d.classList.toggle('cur',i==first));
@@ -898,7 +898,7 @@ const p=N.length?Math.round(k*100/N.length):0;$('lqfill').style.width=(k==0?0:k=
 $('lqt').textContent=k==0?'Let’s get started!':k==N.length?'Ready to submit!':k*2<N.length?'Keep going!':'You’re almost there!';q.classList.toggle('full',k==N.length&&k>0)}
 addEventListener('input',lqUpd);addEventListener('change',lqUpd);
 const myTasks=()=>tasks.filter(t=>!isL(me)&&t.date==day()&&(t.team==me.pos||t.team=='all'));
-function fieldPreview(t){return Object.keys(FIELDS[t]).map((k,i)=>{const l=FIELDS[t][k],kd=kind(k),tg=tgt(t,k),
+function fieldPreview(t){return Object.keys(FIELDS[t]).map((k,i)=>{const l=FIELDS[t][k].label,kd=FIELDS[t][k].kind,tg=tgt(t,k),
 sub=kd=='yn'?'Yes / No answer':kd=='rate'?'Rating 0-10'+(tg?` · target ${tg}/10`:''):kd=='txt'?'Text answer':'Number answer'+(tg?` · target ${tg}/day`:'');
 return `<div class="mr">${mico(k,i)}<div class="mb"><div class="mt"><span>${esc(l)}</span></div><p class="mv" style="margin-top:2px">${sub}</p></div></div>`}).join('')}
 function leadReportHTML(){const today=day();
